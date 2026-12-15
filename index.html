@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>App Cân Vịt V9 - Sổ Cân 5 Cột</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="styledata">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -169,9 +169,9 @@
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-[11px] font-bold text-slate-500 shrink-0">Sổ của:</span>
           <span id="ui-owner-name-badge" class="text-xs font-black text-[#103c5c] truncate">Chưa đặt tên</span>
-          <span id="data-sync-status" class="text-[10px] font-semibold text-slate-400 truncate"></span>
+          <span id="sheet-sync-status" class="text-[10px] font-semibold text-slate-400 truncate"></span>
         </div>
-        <button type="button" onclick="opendataConfigModal()"
+        <button type="button" onclick="openSheetConfigModal()"
           class="px-2 py-0.5 rounded-md text-slate-500 hover:text-[#103c5c] font-bold text-[11px] shrink-0 active:bg-slate-200/70">
           •••
         </button>
@@ -590,23 +590,23 @@
     </div>
   </div>
 
-  <div id="modal-data-config" hidden onclick="if(event.target===this) closeModal('modal-data-config')"
+  <div id="modal-sheet-config" hidden onclick="if(event.target===this) closeModal('modal-sheet-config')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-[#103c5c]">Cài đặt đồng bộ dữ liệu</h3>
-        <button type="button" onclick="closeModal('modal-data-config')" class="w-7 h-7 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
+        <button type="button" onclick="closeModal('modal-sheet-config')" class="w-7 h-7 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
       </div>
       <p class="text-[11px] text-slate-600 leading-relaxed">
         Dán link Web App (<code class="text-[10px]">.../exec</code>) để tự động lưu sổ của <strong id="cfg-owner-label">bạn</strong> vào tab riêng trên hệ thống.
       </p>
       <input id="input-gas-url" type="text" placeholder="https://script.google.com/macros/s/.../exec"
-        onkeydown="if(event.key==='Enter'){ event.preventDefault(); savedataConfigModal(); }"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveSheetConfigModal(); }"
         class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-semibold text-xs text-slate-900 focus:outline-none">
       <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" onclick="closeModal('modal-data-config')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Đóng</button>
-        <button type="button" onclick="syncNowTodata(true)" class="py-2 rounded-xl bg-emerald-700 font-black text-xs text-white">Đẩy ngay</button>
-        <button type="button" onclick="savedataConfigModal()" class="py-2 rounded-xl bg-[#103c5c] font-black text-xs text-white">Lưu link</button>
+        <button type="button" onclick="closeModal('modal-sheet-config')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Đóng</button>
+        <button type="button" onclick="syncNowToSheet(true)" class="py-2 rounded-xl bg-emerald-700 font-black text-xs text-white">Đẩy ngay</button>
+        <button type="button" onclick="saveSheetConfigModal()" class="py-2 rounded-xl bg-[#103c5c] font-black text-xs text-white">Lưu link</button>
       </div>
     </div>
   </div>
@@ -923,9 +923,9 @@
     }
 
 
-    const KNOWN_TABS_KEY = 'app_can_vit_known_data_tabs_v1';
+    const KNOWN_TABS_KEY = 'app_can_vit_known_sheet_tabs_v1';
 
-    function getKnowndataTabs() {
+    function getKnownSheetTabs() {
       try {
         const raw = localStorage.getItem(KNOWN_TABS_KEY);
         const arr = raw ? JSON.parse(raw) : [];
@@ -935,11 +935,11 @@
       }
     }
 
-    function rememberdataTab(tabName) {
+    function rememberSheetTab(tabName) {
       const clean = String(tabName || '').trim();
       if (!clean) return;
       try {
-        const current = getKnowndataTabs();
+        const current = getKnownSheetTabs();
         const lower = clean.toLowerCase();
         if (!current.includes(lower)) {
           current.push(lower);
@@ -1007,15 +1007,15 @@
       });
     }
 
-    async function isTabNameTakenOndata(tabName) {
+    async function isTabNameTakenOnSheet(tabName) {
       const clean = String(tabName || '').trim();
-      if (!clean) return { taken: false, checkeddata: false };
+      if (!clean) return { taken: false, checkedSheet: false };
       const lower = clean.toLowerCase();
-      if (getKnowndataTabs().includes(lower)) {
-        return { taken: true, checkeddata: true };
+      if (getKnownSheetTabs().includes(lower)) {
+        return { taken: true, checkedSheet: true };
       }
       if (!state.gasUrl) {
-        return { taken: false, checkeddata: false };
+        return { taken: false, checkedSheet: false };
       }
 
       try {
@@ -1027,10 +1027,10 @@
         if (resp.ok) {
           const data = await resp.json();
           if (Array.isArray(data && data.tabs)) {
-            data.tabs.forEach(t => rememberdataTab(t));
+            data.tabs.forEach(t => rememberSheetTab(t));
           }
           if (data && typeof data.exists === 'boolean') {
-            return { taken: data.exists, checkeddata: true };
+            return { taken: data.exists, checkedSheet: true };
           }
         }
       } catch (e) {}
@@ -1038,11 +1038,11 @@
       // Fallback JSONP (avoids CORS issues on Google Apps Script web apps)
       const jp = await checkTabViaJsonp(state.gasUrl, clean);
       if (jp.ok) {
-        jp.tabs.forEach(t => rememberdataTab(t));
-        return { taken: jp.exists, checkeddata: true };
+        jp.tabs.forEach(t => rememberSheetTab(t));
+        return { taken: jp.exists, checkedSheet: true };
       }
 
-      return { taken: false, checkeddata: false };
+      return { taken: false, checkedSheet: false };
     }
 
     function callGasActionJsonp(baseUrl, queryParams, timeoutMs = 6000) {
@@ -1121,22 +1121,24 @@
       return await callGasActionJsonp(state.gasUrl, queryParams);
     }
 
-    function restoreTripsFromdataRows(records) {
+    function restoreTripsFromSheetRows(records) {
       if (!Array.isArray(records) || records.length === 0) return;
       const batchMap = new Map();
       const restoredTrips = [];
 
       records.forEach((r, idx) => {
+        const batchIdRaw = String(r.batchId || '').trim();
         const batchName = String(r.batchName || r.batch || 'Đợt cân đã lưu').trim() || 'Đợt cân đã lưu';
-        let batchObj = batchMap.get(batchName);
+        const batchKey = batchIdRaw || batchName;
+        let batchObj = batchMap.get(batchKey);
         if (!batchObj) {
           batchObj = {
-            id: 'batch_data_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+            id: batchIdRaw || ('batch_data_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
             name: batchName,
             createdAt: new Date().toISOString(),
             collapsed: false
           };
-          batchMap.set(batchName, batchObj);
+          batchMap.set(batchKey, batchObj);
         }
 
         const totalNetKg = Math.max(0, Number(r.netKg) || 0);
@@ -1153,23 +1155,46 @@
         const cashAmount = Math.max(0, Number(r.cashAmount) || 0);
         const bankAmount = Math.max(0, Number(r.bankAmount) || 0);
 
-        const duckY = [];
-        if (yNetKg > 0 || yCages > 0 || yBirds > 0) {
-          duckY.push({
-            weight: yNetKg > 0 ? yNetKg : totalNetKg,
-            cages: yCages > 0 ? yCages : 1,
-            birds: yBirds > 0 ? yBirds : totalBirds
-          });
+        let tares = parseDetailField(r.tares || r.taresJson, 'tare');
+        let duckY = parseDetailField(r.duckY || r.duckYJson, 'duck');
+        let duckD = parseDetailField(r.duckD || r.duckDJson, 'duck');
+
+        const hasAnyDetail = tares.length > 0 || duckY.length > 0 || duckD.length > 0;
+        if (!hasAnyDetail) {
+          const tareKg = Math.max(0, Number(r.tareKg) || 0);
+          const tareCages = Math.max(0, parseInt(r.totalTareCages, 10) || 0);
+          if (tareKg > 0 || tareCages > 0) {
+            tares.push({
+              weight: tareKg,
+              cages: tareCages > 0 ? tareCages : 1
+            });
+          }
+
+          const grossY = Math.max(0, Number(r.yGrossKg) || 0) || (yNetKg > 0 ? Math.round((yNetKg + tareKg) * 10) / 10 : totalNetKg);
+          if (grossY > 0 || yCages > 0 || yBirds > 0) {
+            duckY.push({
+              weight: grossY,
+              cages: yCages > 0 ? yCages : 1,
+              birds: yBirds > 0 ? yBirds : totalBirds
+            });
+          }
+
+          const grossD = Math.max(0, Number(r.dGrossKg) || 0) || dNetKg;
+          if (grossD > 0 || dCages > 0 || dBirds > 0) {
+            duckD.push({
+              weight: grossD,
+              cages: dCages > 0 ? dCages : 1,
+              birds: dBirds
+            });
+          }
         }
 
-        const duckD = [];
-        if (dNetKg > 0 || dCages > 0 || dBirds > 0) {
-          duckD.push({
-            weight: dNetKg,
-            cages: dCages > 0 ? dCages : 1,
-            birds: dBirds
-          });
-        }
+        const payAnchor = ['cash', 'bank'].includes(r.payAnchor)
+          ? r.payAnchor
+          : (payMode === 'bank' ? 'bank' : 'cash');
+        const payAmount = (typeof r.payAmount === 'number' && !isNaN(r.payAmount))
+          ? Math.max(0, r.payAmount)
+          : (payMode === 'bank' ? bankAmount : cashAmount);
 
         restoredTrips.push({
           id: String(r.tripId || ('trip_data_' + idx + '_' + Math.random().toString(36).slice(2, 6))),
@@ -1177,17 +1202,17 @@
           name: String(r.tripName || `Xe Vịt #${idx + 1}`).trim() || `Xe Vịt #${idx + 1}`,
           createdAt: r.updatedAt || new Date().toISOString(),
           isSaved: String(r.status || '').includes('Đã lưu') || !!r.isSaved,
-          tares: [],
-          tareEstEnabled: false,
-          tareTotalCages: Math.max(0, parseInt(r.totalTareCages, 10) || 0),
+          tares,
+          tareEstEnabled: !!r.tareEstEnabled,
+          tareTotalCages: Math.max(0, parseInt(r.tareTotalCages || r.totalTareCages, 10) || 0),
           duckY,
           duckD,
           priceY,
           priceD,
-          priceDManual: priceD > 0,
+          priceDManual: typeof r.priceDManual === 'boolean' ? r.priceDManual : (priceD > 0),
           payMode,
-          payAnchor: payMode === 'bank' ? 'bank' : 'cash',
-          payAmount: payMode === 'bank' ? bankAmount : cashAmount
+          payAnchor,
+          payAmount
         });
       });
 
@@ -1266,10 +1291,10 @@
             return;
           }
 
-          rememberdataTab(name);
+          rememberSheetTab(name);
           lockOwnerName(name, password);
           if (Array.isArray(authRes.trips) && authRes.trips.length > 0) {
-            restoreTripsFromdataRows(authRes.trips);
+            restoreTripsFromSheetRows(authRes.trips);
             saveState(false);
             renderHomeScreen();
             showToast(`Đã lấy ${authRes.trips.length} xe của "${name}"`);
@@ -1282,7 +1307,7 @@
         }
 
         // Chế độ tạo tên mới kèm mật khẩu
-        const res = await isTabNameTakenOndata(name);
+        const res = await isTabNameTakenOnSheet(name);
         if (res.taken) {
           const msg = `Tên "${name}" đã có, nhập tên khác hoặc bấm "Đã có TK"`;
           showErr(msg);
@@ -1293,9 +1318,9 @@
           return;
         }
 
-        rememberdataTab(name);
+        rememberSheetTab(name);
         lockOwnerName(name, password);
-        if (res.checkeddata) {
+        if (res.checkedSheet) {
           showToast(`Đã khóa tên "${name}" kèm mật khẩu`);
         } else {
           showToast(`Đã khóa tên "${name}" kèm mật khẩu (chưa kết nối để kiểm tra)`);
@@ -1360,7 +1385,7 @@
 
     const LOCKED_NAME_KEY = 'app_can_vit_locked_owner_name_v1';
 
-    function saveState(shouldSyncdata = true) {
+    function saveState(shouldSyncSheet = true) {
       try {
         if (state.deviceName && state.deviceName.trim()) {
           state.deviceName = state.deviceName.trim();
@@ -1373,14 +1398,14 @@
         localStorage.setItem(STORAGE_KEY, raw);
         writeIndexedDbBackup(raw);
       } catch (e) {}
-      if (shouldSyncdata) {
-        scheduledataSync();
+      if (shouldSyncSheet) {
+        scheduleSheetSync();
       }
     }
 
     function syncDeviceInputsUI() {
       const ownerBadge = document.getElementById('ui-owner-name-badge');
-      const statusEl = document.getElementById('data-sync-status');
+      const statusEl = document.getElementById('sheet-sync-status');
       const name = (state.deviceName || '').trim();
 
       if (ownerBadge) {
@@ -1397,39 +1422,70 @@
       }
     }
 
-    function opendataConfigModal() {
-      const m = document.getElementById('modal-data-config');
+    function openSheetConfigModal() {
+      const m = document.getElementById('modal-sheet-config');
       if (m) m.hidden = true;
     }
 
-    function savedataConfigModal() {
+    function saveSheetConfigModal() {
       const urlInp = document.getElementById('input-gas-url');
       state.gasUrl = (urlInp ? urlInp.value : '').trim();
       saveState(true);
       syncDeviceInputsUI();
-      closeModal('modal-data-config');
+      closeModal('modal-sheet-config');
       if (state.gasUrl) {
-        syncNowTodata(true);
+        syncNowToSheet(true);
       } else {
         showToast('Đã xóa link đồng bộ');
       }
     }
 
-    let dataSyncTimer = null;
-    function scheduledataSync() {
+    let sheetSyncTimer = null;
+    function scheduleSheetSync() {
       if (!state.gasUrl) state.gasUrl = DEFAULT_GAS_URL;
       if (!state.gasUrl) return;
-      clearTimeout(dataSyncTimer);
-      dataSyncTimer = setTimeout(() => {
-        syncNowTodata(false);
+      clearTimeout(sheetSyncTimer);
+      sheetSyncTimer = setTimeout(() => {
+        syncNowToSheet(false);
       }, 600);
     }
 
-    function builddataPayload() {
+    function sanitizeWeighEntries(arr, kind) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(item => {
+        if (!item || typeof item !== 'object') return null;
+        const w = Math.max(0, Math.round((Number(item.weight) || 0) * 10) / 10);
+        const c = Math.max(0, parseInt(item.cages, 10) || 0);
+        if (kind === 'tare') {
+          return { weight: w, cages: c };
+        }
+        const b = Math.max(0, parseInt(item.birds, 10) || 0);
+        return { weight: w, cages: c, birds: b };
+      }).filter(Boolean);
+    }
+
+    function parseDetailField(val, kind) {
+      if (!val) return [];
+      if (Array.isArray(val)) return sanitizeWeighEntries(val, kind);
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (!trimmed) return [];
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return sanitizeWeighEntries(parsed, kind);
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    function buildSheetPayload() {
       const deviceName = (state.deviceName || 'Mac_Dinh').trim();
       const rows = state.trips.map(t => {
         const b = getBatchById(t.batchId);
         const st = calculateStats(t);
+        const taresDetail = sanitizeWeighEntries(t.tares, 'tare');
+        const duckYDetail = sanitizeWeighEntries(t.duckY, 'duck');
+        const duckDDetail = sanitizeWeighEntries(t.duckD, 'duck');
         return {
           deviceName,
           batchId: t.batchId,
@@ -1456,8 +1512,19 @@
           moneyD: st.moneyD,
           totalMoney: st.totalMoney,
           payMode: t.payMode || 'cash',
+          payAnchor: t.payAnchor || 'cash',
+          payAmount: Number(t.payAmount) || 0,
           cashAmount: st.cashAmount,
           bankAmount: st.bankAmount,
+          tareEstEnabled: !!t.tareEstEnabled,
+          tareTotalCages: Math.max(0, parseInt(t.tareTotalCages, 10) || 0),
+          priceDManual: !!t.priceDManual,
+          tares: taresDetail,
+          duckY: duckYDetail,
+          duckD: duckDDetail,
+          taresJson: JSON.stringify(taresDetail),
+          duckYJson: JSON.stringify(duckYDetail),
+          duckDJson: JSON.stringify(duckDDetail),
           updatedAt: new Date().toISOString()
         };
       });
@@ -1470,14 +1537,14 @@
       };
     }
 
-    function syncNowTodata(showFeedback) {
-      const statusEl = document.getElementById('data-sync-status');
+    function syncNowToSheet(showFeedback) {
+      const statusEl = document.getElementById('sheet-sync-status');
       if (!state.gasUrl) {
         syncDeviceInputsUI();
         return;
       }
 
-      const payload = builddataPayload();
+      const payload = buildSheetPayload();
       if (statusEl) {
         statusEl.textContent = '• Đang lưu...';
         statusEl.className = 'text-[10px] font-extrabold text-amber-700 truncate';
@@ -1489,7 +1556,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       }).then(() => {
-        rememberdataTab(payload.deviceName);
+        rememberSheetTab(payload.deviceName);
         if (statusEl) {
           const now = new Date();
           const hh = String(now.getHours()).padStart(2, '0');
