@@ -133,7 +133,7 @@
 </head>
 <body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
 
-  <div id="toast" hidden class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold pointer-events-none whitespace-nowrap">
+  <div id="toast" hidden class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-red-600 text-white px-4 py-2 rounded-full text-xs font-black border-2 border-white shadow-lg pointer-events-none whitespace-nowrap">
     Đã lưu
   </div>
 
@@ -163,6 +163,18 @@
           Tổng: <strong id="home-total-batches" class="text-[#103c5c]">0</strong> nhóm • <strong id="home-total-trips" class="text-[#103c5c]">0</strong> xe
         </span>
         <span class="font-extrabold text-emerald-700 tabular-nums" id="home-total-summary">0.0 kg</span>
+      </div>
+
+      <div hidden class="bg-slate-50 border-b border-slate-200 px-3 py-1 shrink-0 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">Sổ của:</span>
+          <span id="ui-owner-name-badge" class="text-xs font-black text-[#103c5c] truncate">Chưa đặt tên</span>
+          <span id="sheet-sync-status" class="text-[10px] font-semibold text-slate-400 truncate"></span>
+        </div>
+        <button type="button" onclick="openSheetConfigModal()"
+          class="px-2 py-0.5 rounded-md text-slate-500 hover:text-[#103c5c] font-bold text-[11px] shrink-0 active:bg-slate-200/70">
+          •••
+        </button>
       </div>
 
       <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
@@ -529,6 +541,48 @@
     </div>
   </div>
 
+  <div id="modal-welcome-name" hidden
+    class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-3.5 border-2 border-amber-400">
+      <div class="text-center space-y-1">
+        <div class="text-3xl">👋</div>
+        <h3 class="text-lg font-black text-[#103c5c]">Bạn tên gì?</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Nhập tên của bạn (VD: <strong>Bảo</strong>, <strong>Anh Hai</strong>, <strong>Nam</strong>...). Tên sẽ được <strong>khóa cố định sau lần nhập đầu</strong> và lần sau vào sẽ không hỏi lại.
+        </p>
+      </div>
+      <input id="input-welcome-name" type="text" placeholder="Nhập tên của bạn..." oninput="const e=document.getElementById('welcome-name-error'); if(e){e.hidden=true;e.textContent='';}"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWelcomeName(); }"
+        class="w-full py-2.5 px-3 rounded-xl border-2 border-[#103c5c] font-black text-base text-center text-slate-900 focus:outline-none">
+      <p id="welcome-name-error" hidden class="text-xs font-black text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center leading-snug"></p>
+      <button type="button" onclick="confirmWelcomeName()"
+        class="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-sm active:bg-amber-500">
+        BẮT ĐẦU CÂN
+      </button>
+    </div>
+  </div>
+
+  <div id="modal-sheet-config" hidden onclick="if(event.target===this) closeModal('modal-sheet-config')"
+    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-[#103c5c]">Cài đặt đồng bộ Sheet</h3>
+        <button type="button" onclick="closeModal('modal-sheet-config')" class="w-7 h-7 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-600 leading-relaxed">
+        Dán link Web App (<code class="text-[10px]">.../exec</code>) để tự động lưu sổ của <strong id="cfg-owner-label">bạn</strong> vào tab riêng trên Google Sheet.
+      </p>
+      <input id="input-gas-url" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveSheetConfigModal(); }"
+        class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-semibold text-xs text-slate-900 focus:outline-none">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="closeModal('modal-sheet-config')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Đóng</button>
+        <button type="button" onclick="syncNowToSheet(true)" class="py-2 rounded-xl bg-emerald-700 font-black text-xs text-white">Đẩy ngay</button>
+        <button type="button" onclick="saveSheetConfigModal()" class="py-2 rounded-xl bg-[#103c5c] font-black text-xs text-white">Lưu link</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-batch" hidden onclick="if(event.target===this) closeModal('modal-batch')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
@@ -639,9 +693,13 @@
     const STORAGE_KEY = 'app_can_vit_payment_v9';
     const TARE_PRESETS = [5, 6, 7, 8];
 
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyY1j2OJhZAseiZGBFBp0aXlBG_NeQrEIysgd0oD_5N5G73si_inY5n-IgBzoloyF1idA/exec';
+
     let state = {
       activeTripId: null,
       auto3Digits: true,
+      deviceName: '',
+      gasUrl: DEFAULT_GAS_URL,
       batches: [],
       trips: []
     };
@@ -694,24 +752,57 @@
       };
     }
 
-    function loadState() {
+    function openAppDb(cb) {
+      if (!window.indexedDB) {
+        if (typeof cb === 'function') cb(null);
+        return;
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem('app_can_vit_payment_v8')
-          || localStorage.getItem('app_can_vit_payment_v7')
-          || localStorage.getItem('app_can_vit_payment_v6')
-          || localStorage.getItem('app_can_vit_clean_v5');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.batches)) {
-            state.activeTripId = parsed.activeTripId || null;
-            state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
-            state.batches = parsed.batches;
-            state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
+        const req = indexedDB.open('AppCanVitDB_V9', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('store')) {
+            db.createObjectStore('store');
           }
-        }
-      } catch (e) {}
+        };
+        req.onsuccess = () => cb(req.result);
+        req.onerror = () => cb(null);
+      } catch (e) {
+        if (typeof cb === 'function') cb(null);
+      }
+    }
 
+    function writeIndexedDbBackup(rawJson) {
+      openAppDb(db => {
+        if (!db) return;
+        try {
+          const tx = db.transaction('store', 'readwrite');
+          tx.objectStore('store').put(rawJson, STORAGE_KEY);
+        } catch (e) {}
+      });
+    }
+
+    function normalizeAndHydrateState(parsed) {
+      if (!parsed || !Array.isArray(parsed.batches)) return false;
+      state.activeTripId = parsed.activeTripId || null;
+      state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
+      const incomingName = (typeof parsed.deviceName === 'string' && parsed.deviceName.trim())
+        ? parsed.deviceName.trim()
+        : '';
+      if (state.deviceName && state.deviceName.trim()) {
+        state.deviceName = state.deviceName.trim();
+      } else if (incomingName) {
+        state.deviceName = incomingName;
+      } else {
+        state.deviceName = '';
+      }
+      state.gasUrl = (typeof parsed.gasUrl === 'string' && parsed.gasUrl.trim()) ? parsed.gasUrl.trim() : DEFAULT_GAS_URL;
+      state.batches = parsed.batches;
+      state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
+      return true;
+    }
+
+    function finalizeLoadedState() {
       const validBatchIds = new Set(state.batches.map(b => b.id));
       state.trips = state.trips.filter(t => t && validBatchIds.has(t.batchId));
       state.trips.forEach(t => {
@@ -725,14 +816,418 @@
         if (!['cash', 'bank'].includes(t.payAnchor)) t.payAnchor = 'cash';
         if (typeof t.payAmount !== 'number') t.payAmount = 0;
       });
-
-      saveState();
+      syncDeviceInputsUI();
+      saveState(false);
     }
 
-    function saveState() {
+    function ensureOwnerNamePrompt() {
+      const modal = document.getElementById('modal-welcome-name');
+      if (!modal) return;
+      if (!state.deviceName || !state.deviceName.trim()) {
+        modal.hidden = false;
+        setTimeout(() => {
+          const inp = document.getElementById('input-welcome-name');
+          if (inp) inp.focus();
+        }, 60);
+      } else {
+        modal.hidden = true;
+      }
+    }
+
+    function lockOwnerName(rawName) {
+      const name = (rawName || '').trim();
+      if (!name) return false;
+      if (state.deviceName && state.deviceName.trim()) {
+        return true;
+      }
+      state.deviceName = name;
+      saveState(true);
+      syncDeviceInputsUI();
+      const modal = document.getElementById('modal-welcome-name');
+      if (modal) modal.hidden = true;
+      return true;
+    }
+
+
+    const KNOWN_TABS_KEY = 'app_can_vit_known_sheet_tabs_v1';
+
+    function getKnownSheetTabs() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const raw = localStorage.getItem(KNOWN_TABS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function rememberSheetTab(tabName) {
+      const clean = String(tabName || '').trim();
+      if (!clean) return;
+      try {
+        const current = getKnownSheetTabs();
+        const lower = clean.toLowerCase();
+        if (!current.includes(lower)) {
+          current.push(lower);
+          localStorage.setItem(KNOWN_TABS_KEY, JSON.stringify(current));
+        }
       } catch (e) {}
+    }
+
+    function checkTabViaJsonp(baseUrl, tabName, timeoutMs = 4500) {
+      return new Promise((resolve) => {
+        const cbName = '__appCanVitCheckTabCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        let settled = false;
+        let scriptEl = null;
+
+        const cleanup = () => {
+          if (scriptEl && scriptEl.parentNode) {
+            scriptEl.parentNode.removeChild(scriptEl);
+          }
+          try {
+            delete window[cbName];
+          } catch (e) {
+            window[cbName] = undefined;
+          }
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({ ok: false, exists: false, tabs: [] });
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve({
+            ok: !!(data && data.ok !== false),
+            exists: !!(data && data.exists),
+            tabs: Array.isArray(data && data.tabs) ? data.tabs : []
+          });
+        };
+
+        try {
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          scriptEl = document.createElement('script');
+          scriptEl.src = `${baseUrl}${sep}action=checkTab&name=${encodeURIComponent(tabName)}&callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+          scriptEl.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve({ ok: false, exists: false, tabs: [] });
+          };
+          (document.head || document.documentElement).appendChild(scriptEl);
+        } catch (e) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve({ ok: false, exists: false, tabs: [] });
+          }
+        }
+      });
+    }
+
+    async function isTabNameTakenOnSheet(tabName) {
+      const clean = String(tabName || '').trim();
+      if (!clean) return { taken: false, checkedSheet: false };
+      const lower = clean.toLowerCase();
+      if (getKnownSheetTabs().includes(lower)) {
+        return { taken: true, checkedSheet: true };
+      }
+      if (!state.gasUrl) {
+        return { taken: false, checkedSheet: false };
+      }
+
+      try {
+        const sep = state.gasUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${state.gasUrl}${sep}action=checkTab&name=${encodeURIComponent(clean)}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data && data.tabs)) {
+            data.tabs.forEach(t => rememberSheetTab(t));
+          }
+          if (data && typeof data.exists === 'boolean') {
+            return { taken: data.exists, checkedSheet: true };
+          }
+        }
+      } catch (e) {}
+
+      // Fallback JSONP (avoids CORS issues on Google Apps Script web apps)
+      const jp = await checkTabViaJsonp(state.gasUrl, clean);
+      if (jp.ok) {
+        jp.tabs.forEach(t => rememberSheetTab(t));
+        return { taken: jp.exists, checkedSheet: true };
+      }
+
+      return { taken: false, checkedSheet: false };
+    }
+
+    let checkingWelcomeName = false;
+
+    async function confirmWelcomeName() {
+      if (state.deviceName && state.deviceName.trim()) {
+        document.getElementById('modal-welcome-name').hidden = true;
+        return;
+      }
+      if (checkingWelcomeName) return;
+
+      const inp = document.getElementById('input-welcome-name');
+      const errEl = document.getElementById('welcome-name-error');
+      const hideErr = () => {
+        if (errEl) {
+          errEl.hidden = true;
+          errEl.textContent = '';
+        }
+      };
+      const showErr = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+        showToast(msg);
+      };
+
+      const name = (inp ? inp.value : '').trim();
+      if (!name) {
+        showErr('Vui lòng nhập tên của bạn');
+        if (inp) inp.focus();
+        return;
+      }
+
+      hideErr();
+      checkingWelcomeName = true;
+      try {
+        const res = await isTabNameTakenOnSheet(name);
+        if (res.taken) {
+          const msg = `Tên "${name}" đã có, nhập tên khác`;
+          showErr(msg);
+          if (inp) {
+            inp.select();
+            inp.focus();
+          }
+          return;
+        }
+        hideErr();
+        rememberSheetTab(name);
+        lockOwnerName(name);
+        if (res.checkedSheet) {
+          showToast(`Đã khóa tên: ${name}`);
+        } else {
+          showToast(`Đã khóa tên: ${name} (chưa nối Sheet để kiểm tra)`);
+        }
+      } finally {
+        checkingWelcomeName = false;
+      }
+    }
+    function loadState() {
+      let loadedFromLocal = false;
+      try {
+        const preLocked = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
+        if (preLocked) state.deviceName = preLocked;
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('app_can_vit_payment_v8')
+          || localStorage.getItem('app_can_vit_payment_v7')
+          || localStorage.getItem('app_can_vit_payment_v6')
+          || localStorage.getItem('app_can_vit_clean_v5');
+        if (raw) {
+          loadedFromLocal = normalizeAndHydrateState(JSON.parse(raw));
+        }
+      } catch (e) {}
+
+      finalizeLoadedState();
+
+      if (!loadedFromLocal) {
+        openAppDb(db => {
+          if (!db) {
+            ensureOwnerNamePrompt();
+            return;
+          }
+          try {
+            const tx = db.transaction('store', 'readonly');
+            const req = tx.objectStore('store').get(STORAGE_KEY);
+            req.onsuccess = () => {
+              if (req.result) {
+                try {
+                  if (normalizeAndHydrateState(JSON.parse(req.result))) {
+                    finalizeLoadedState();
+                    if (document.getElementById('view-home') && !document.getElementById('view-home').hidden) {
+                      renderHomeScreen();
+                    }
+                    if (document.getElementById('view-weigh') && !document.getElementById('view-weigh').hidden) {
+                      renderWeighScreen();
+                    }
+                  }
+                } catch (e) {}
+              }
+              ensureOwnerNamePrompt();
+            };
+            req.onerror = () => ensureOwnerNamePrompt();
+          } catch (e) {
+            ensureOwnerNamePrompt();
+          }
+        });
+      } else {
+        ensureOwnerNamePrompt();
+      }
+    }
+
+    const LOCKED_NAME_KEY = 'app_can_vit_locked_owner_name_v1';
+
+    function saveState(shouldSyncSheet = true) {
+      try {
+        if (state.deviceName && state.deviceName.trim()) {
+          state.deviceName = state.deviceName.trim();
+          localStorage.setItem(LOCKED_NAME_KEY, state.deviceName);
+        } else {
+          const savedName = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
+          if (savedName) state.deviceName = savedName;
+        }
+        const raw = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, raw);
+        writeIndexedDbBackup(raw);
+      } catch (e) {}
+      if (shouldSyncSheet) {
+        scheduleSheetSync();
+      }
+    }
+
+    function syncDeviceInputsUI() {
+      const ownerBadge = document.getElementById('ui-owner-name-badge');
+      const statusEl = document.getElementById('sheet-sync-status');
+      const name = (state.deviceName || '').trim();
+
+      if (ownerBadge) {
+        ownerBadge.textContent = name || 'Chưa đặt tên';
+      }
+      if (statusEl) {
+        if (!state.gasUrl) {
+          statusEl.textContent = 'Chưa gắn Sheet';
+          statusEl.className = 'text-[10px] font-extrabold text-slate-500 truncate';
+        } else {
+          statusEl.textContent = `• Tab: ${name || 'Mac_Dinh'}`;
+          statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
+        }
+      }
+    }
+
+    function openSheetConfigModal() {
+      const m = document.getElementById('modal-sheet-config');
+      if (m) m.hidden = true;
+    }
+
+    function saveSheetConfigModal() {
+      const urlInp = document.getElementById('input-gas-url');
+      state.gasUrl = (urlInp ? urlInp.value : '').trim();
+      saveState(true);
+      syncDeviceInputsUI();
+      closeModal('modal-sheet-config');
+      if (state.gasUrl) {
+        syncNowToSheet(true);
+      } else {
+        showToast('Đã xóa link Sheet');
+      }
+    }
+
+    let sheetSyncTimer = null;
+    function scheduleSheetSync() {
+      if (!state.gasUrl) state.gasUrl = DEFAULT_GAS_URL;
+      if (!state.gasUrl) return;
+      clearTimeout(sheetSyncTimer);
+      sheetSyncTimer = setTimeout(() => {
+        syncNowToSheet(false);
+      }, 600);
+    }
+
+    function buildSheetPayload() {
+      const deviceName = (state.deviceName || 'Mac_Dinh').trim();
+      const rows = state.trips.map(t => {
+        const b = getBatchById(t.batchId);
+        const st = calculateStats(t);
+        return {
+          deviceName,
+          batchId: t.batchId,
+          batchName: b ? b.name : 'Nhóm cân',
+          tripId: t.id,
+          tripName: t.name,
+          isSaved: !!t.isSaved,
+          totalDuckCages: st.totalDuckCages,
+          totalTareCages: st.deductedTareCages,
+          grossKg: st.totalDuckGrossKg,
+          tareKg: st.deductedTareKg,
+          netKg: st.totalNetKg,
+          totalBirds: st.totalDuckBirds,
+          avgKgPerBird: Number(st.avgTotal.toFixed(2)),
+          yCages: st.y.cages,
+          yBirds: st.y.birds,
+          yNetKg: st.yNetKg,
+          priceY: st.priceY,
+          moneyY: st.moneyY,
+          dCages: st.d.cages,
+          dBirds: st.d.birds,
+          dNetKg: st.dNetKg,
+          priceD: st.priceD,
+          moneyD: st.moneyD,
+          totalMoney: st.totalMoney,
+          payMode: t.payMode || 'cash',
+          cashAmount: st.cashAmount,
+          bankAmount: st.bankAmount,
+          updatedAt: new Date().toISOString()
+        };
+      });
+
+      return {
+        deviceName,
+        syncedAt: new Date().toISOString(),
+        trips: rows
+      };
+    }
+
+    function syncNowToSheet(showFeedback) {
+      const statusEl = document.getElementById('sheet-sync-status');
+      if (!state.gasUrl) {
+        syncDeviceInputsUI();
+        return;
+      }
+
+      const payload = buildSheetPayload();
+      if (statusEl) {
+        statusEl.textContent = '• Đang lưu...';
+        statusEl.className = 'text-[10px] font-extrabold text-amber-700 truncate';
+      }
+
+      fetch(state.gasUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        rememberSheetTab(payload.deviceName);
+        if (statusEl) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          statusEl.textContent = `• Đã lưu (${hh}:${mm})`;
+          statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
+        }
+        if (showFeedback) showToast(`Đã lưu vào tab "${payload.deviceName}"`);
+      }).catch(() => {
+        if (statusEl) {
+          statusEl.textContent = '• Lỗi gửi (đã lưu máy)';
+          statusEl.className = 'text-[10px] font-extrabold text-red-600 truncate';
+        }
+        if (showFeedback) showToast('Chưa gửi được Sheet, đã lưu trên máy');
+      });
     }
 
     function getTrip() {
@@ -750,7 +1245,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.hidden = true;
-      }, 1500);
+      }, 3000);
     }
 
     function formatMoney(n) {
@@ -886,6 +1381,7 @@
       document.getElementById('home-total-trips').textContent = state.trips.length;
       document.getElementById('home-total-summary').textContent =
         grandMoney > 0 ? `${grandKg.toFixed(1)} kg • ${formatMoney(grandMoney)} đ` : `${grandKg.toFixed(1)} kg`;
+      syncDeviceInputsUI();
 
       if (state.batches.length === 0) {
         container.innerHTML = `
