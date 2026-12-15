@@ -1127,6 +1127,7 @@
       const restoredTrips = [];
 
       records.forEach((r, idx) => {
+        if (!r || typeof r !== 'object') return;
         const batchIdRaw = String(r.batchId || '').trim();
         const batchName = String(r.batchName || r.batch || 'Đợt cân đã lưu').trim() || 'Đợt cân đã lưu';
         const batchKey = batchIdRaw || batchName;
@@ -1135,7 +1136,7 @@
           batchObj = {
             id: batchIdRaw || ('batch_data_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
             name: batchName,
-            createdAt: new Date().toISOString(),
+            createdAt: r.updatedAt || new Date().toISOString(),
             collapsed: false
           };
           batchMap.set(batchKey, batchObj);
@@ -1159,18 +1160,20 @@
         let duckY = parseDetailField(r.duckY || r.duckYJson, 'duck');
         let duckD = parseDetailField(r.duckD || r.duckDJson, 'duck');
 
-        const hasAnyDetail = tares.length > 0 || duckY.length > 0 || duckD.length > 0;
-        if (!hasAnyDetail) {
-          const tareKg = Math.max(0, Number(r.tareKg) || 0);
-          const tareCages = Math.max(0, parseInt(r.totalTareCages, 10) || 0);
-          if (tareKg > 0 || tareCages > 0) {
-            tares.push({
-              weight: tareKg,
-              cages: tareCages > 0 ? tareCages : 1
-            });
-          }
+        const tareKg = Math.max(0, Number(r.tareKg) || 0);
+        const tareCages = Math.max(0, parseInt(r.tareTotalCages || r.totalTareCages, 10) || 0);
 
-          const grossY = Math.max(0, Number(r.yGrossKg) || 0) || (yNetKg > 0 ? Math.round((yNetKg + tareKg) * 10) / 10 : totalNetKg);
+        if (tares.length === 0 && (tareKg > 0 || tareCages > 0)) {
+          tares.push({
+            weight: tareKg,
+            cages: tareCages > 0 ? tareCages : 1
+          });
+        }
+
+        if (duckY.length === 0) {
+          const grossY = Math.max(0, Number(r.yGrossKg) || 0)
+            || (yNetKg > 0 ? Math.round((yNetKg + (dNetKg === 0 ? tareKg : 0)) * 10) / 10 : 0)
+            || (dNetKg === 0 ? totalNetKg : 0);
           if (grossY > 0 || yCages > 0 || yBirds > 0) {
             duckY.push({
               weight: grossY,
@@ -1178,7 +1181,9 @@
               birds: yBirds > 0 ? yBirds : totalBirds
             });
           }
+        }
 
+        if (duckD.length === 0) {
           const grossD = Math.max(0, Number(r.dGrossKg) || 0) || dNetKg;
           if (grossD > 0 || dCages > 0 || dBirds > 0) {
             duckD.push({
@@ -1204,7 +1209,7 @@
           isSaved: String(r.status || '').includes('Đã lưu') || !!r.isSaved,
           tares,
           tareEstEnabled: !!r.tareEstEnabled,
-          tareTotalCages: Math.max(0, parseInt(r.tareTotalCages || r.totalTareCages, 10) || 0),
+          tareTotalCages: tareCages,
           duckY,
           duckD,
           priceY,
