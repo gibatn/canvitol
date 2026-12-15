@@ -1156,9 +1156,9 @@
         const cashAmount = Math.max(0, Number(r.cashAmount) || 0);
         const bankAmount = Math.max(0, Number(r.bankAmount) || 0);
 
-        let tares = parseDetailField(r.tares || r.taresJson, 'tare');
-        let duckY = parseDetailField(r.duckY || r.duckYJson, 'duck');
-        let duckD = parseDetailField(r.duckD || r.duckDJson, 'duck');
+        let tares = parseDetailField(r.tares || r.taresJson || r.tares_json || r.tareDetails, 'tare');
+        let duckY = parseDetailField(r.duckY || r.duckYJson || r.duckY_json || r.duck_y || r.duckYDetails, 'duck');
+        let duckD = parseDetailField(r.duckD || r.duckDJson || r.duckD_json || r.duck_d || r.duckDDetails, 'duck');
 
         const tareKg = Math.max(0, Number(r.tareKg) || 0);
         const tareCages = Math.max(0, parseInt(r.tareTotalCages || r.totalTareCages, 10) || 0);
@@ -1170,28 +1170,68 @@
           });
         }
 
+        const expandDuckFromTotal = (grossKg, cagesCount, birdsCount, fallbackBirds) => {
+          const totalC = Math.max(0, parseInt(cagesCount, 10) || 0);
+          const totalB = Math.max(0, parseInt(birdsCount, 10) || 0) || Math.max(0, parseInt(fallbackBirds, 10) || 0);
+          const totalW = Math.max(0, Math.round((Number(grossKg) || 0) * 10) / 10);
+          if (totalW <= 0 && totalC <= 0 && totalB <= 0) return [];
+
+          const effCages = totalC > 0 ? totalC : 1;
+          const step = effCages > duckCagesPerBatch ? Math.max(1, duckCagesPerBatch) : 1;
+          const numBatches = Math.ceil(effCages / step);
+          if (numBatches <= 1) {
+            return [{
+              weight: totalW,
+              cages: effCages,
+              birds: totalB
+            }];
+          }
+
+          let remC = effCages;
+          let remB = totalB;
+          const meta = [];
+          for (let i = 0; i < numBatches; i++) {
+            const c = remC >= step ? step : remC;
+            remC -= c;
+            let b = 0;
+            if (i === numBatches - 1) {
+              b = remB;
+            } else {
+              const estB = Math.min(remB, c * duckBirdsPerCage);
+              b = estB;
+              remB -= b;
+            }
+            meta.push({ cages: c, birds: b });
+          }
+
+          const totalTenths = Math.round(totalW * 10);
+          let allocatedTenths = 0;
+          return meta.map((m, i) => {
+            let wTenths = 0;
+            if (i === numBatches - 1) {
+              wTenths = Math.max(0, totalTenths - allocatedTenths);
+            } else {
+              wTenths = Math.round(totalTenths * (m.cages / effCages));
+              allocatedTenths += wTenths;
+            }
+            return {
+              weight: wTenths / 10,
+              cages: m.cages,
+              birds: m.birds
+            };
+          });
+        };
+
         if (duckY.length === 0) {
           const grossY = Math.max(0, Number(r.yGrossKg) || 0)
             || (yNetKg > 0 ? Math.round((yNetKg + (dNetKg === 0 ? tareKg : 0)) * 10) / 10 : 0)
             || (dNetKg === 0 ? totalNetKg : 0);
-          if (grossY > 0 || yCages > 0 || yBirds > 0) {
-            duckY.push({
-              weight: grossY,
-              cages: yCages > 0 ? yCages : 1,
-              birds: yBirds > 0 ? yBirds : totalBirds
-            });
-          }
+          duckY = expandDuckFromTotal(grossY, yCages, yBirds, dNetKg === 0 ? totalBirds : 0);
         }
 
         if (duckD.length === 0) {
           const grossD = Math.max(0, Number(r.dGrossKg) || 0) || dNetKg;
-          if (grossD > 0 || dCages > 0 || dBirds > 0) {
-            duckD.push({
-              weight: grossD,
-              cages: dCages > 0 ? dCages : 1,
-              birds: dBirds
-            });
-          }
+          duckD = expandDuckFromTotal(grossD, dCages, dBirds, 0);
         }
 
         const payAnchor = ['cash', 'bank'].includes(r.payAnchor)
@@ -1311,7 +1351,31 @@
           return;
         }
 
-        // Chế độ tạo tên mới kèm mật khẩu
+        // Chế độ tạo tên mới kèm mật khẩu -> gọi registerOwner trên Script để ghi _AUTH_USERS + <Tên> + <Tên>Tab
+        showInfo('Đang tạo tài khoản và khởi tạo sheet...');
+        const regRes = await requestGasGet({
+          action: 'registerOwner',
+          name: name,
+          password: password
+        });
+
+        if (regRes && regRes.ok !== false) {
+          if (regRes.created === false || regRes.exists === true) {
+            const msg = regRes.message || `Tên "${name}" đã có, nhập tên khác hoặc bấm "Đã có TK"`;
+            showErr(msg);
+            if (inp) {
+              inp.select();
+              inp.focus();
+            }
+            return;
+          }
+          rememberSheetTab(name);
+          lockOwnerName(name, password);
+          syncNowToSheet(false);
+          showToast(`Đã tạo "${name}" kèm mật khẩu`);
+          return;
+        }
+
         const res = await isTabNameTakenOnSheet(name);
         if (res.taken) {
           const msg = `Tên "${name}" đã có, nhập tên khác hoặc bấm "Đã có TK"`;
@@ -1325,6 +1389,7 @@
 
         rememberSheetTab(name);
         lockOwnerName(name, password);
+        syncNowToSheet(false);
         if (res.checkedSheet) {
           showToast(`Đã khóa tên "${name}" kèm mật khẩu`);
         } else {
@@ -1408,6 +1473,54 @@
       }
     }
 
+    let isPullingSheet = false;
+    async function pullLatestFromSheet(silent = true) {
+      if (isPullingSheet) return;
+      const name = (state.deviceName || '').trim();
+      if (!name || !state.gasUrl) return;
+      isPullingSheet = true;
+      try {
+        const res = await requestGasGet({
+          action: state.ownerPassword ? 'loginOwner' : 'getTrips',
+          name: name,
+          password: state.ownerPassword || ''
+        });
+        if (res && res.ok !== false && res.authenticated !== false && Array.isArray(res.trips) && res.trips.length > 0) {
+          const prevActiveId = state.activeTripId;
+          const prevTab = activeTab;
+          const prevLocalCount = state.trips.reduce((acc, t) => acc + (t.duckY?.length || 0) + (t.duckD?.length || 0) + (t.tares?.length || 0), 0);
+          const sheetCount = res.trips.reduce((acc, r) => {
+            const yLen = parseDetailField(r.duckY || r.duckYJson || r.duckY_json || r.duck_y || r.duckYDetails, 'duck').length;
+            const dLen = parseDetailField(r.duckD || r.duckDJson || r.duckD_json || r.duck_d || r.duckDDetails, 'duck').length;
+            const tLen = parseDetailField(r.tares || r.taresJson || r.tares_json || r.tareDetails, 'tare').length;
+            return acc + yLen + dLen + tLen;
+          }, 0);
+
+          // Chỉ ghi đè khi máy chưa có dữ liệu hoặc dữ liệu trên Sheet đầy đủ/mới hơn
+          if (prevLocalCount === 0 || sheetCount >= prevLocalCount) {
+            restoreTripsFromSheetRows(res.trips);
+            if (prevActiveId && state.trips.some(t => t.id === prevActiveId)) {
+              state.activeTripId = prevActiveId;
+            }
+            activeTab = prevTab;
+            saveState(false);
+            if (!document.getElementById('view-home')?.hidden) {
+              renderHomeScreen();
+            }
+            if (!document.getElementById('view-weigh')?.hidden) {
+              renderWeighScreen();
+            }
+            if (!silent) {
+              showToast(`Đã đồng bộ ${res.trips.length} xe từ Sheet`);
+            }
+          }
+        }
+      } catch (e) {}
+      finally {
+        isPullingSheet = false;
+      }
+    }
+
     function syncDeviceInputsUI() {
       const ownerBadge = document.getElementById('ui-owner-name-badge');
       const statusEl = document.getElementById('sheet-sync-status');
@@ -1479,6 +1592,27 @@
           const parsed = JSON.parse(trimmed);
           if (Array.isArray(parsed)) return sanitizeWeighEntries(parsed, kind);
         } catch (e) {}
+
+        // Hỗ trợ chuỗi liệt kê nhiều mã cân nếu Sheet lưu dạng text (VD: "56.8(2L/8c), 56.6(2L/8c)" hoặc xuống dòng)
+        const tokens = trimmed.split(/[\n;|]+|,(?=\s*\d)/).map(s => s.trim()).filter(Boolean);
+        if (tokens.length > 0) {
+          const items = [];
+          tokens.forEach(tok => {
+            const mDuck = tok.match(/(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*(?:\(\s*(\d+)\s*[lL]\s*\/\s*(\d+)\s*[cC]\s*\)|\[\s*(\d+)\s*,\s*(\d+)\s*\])?/i);
+            const mTare = tok.match(/(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*(?:\(\s*(\d+)\s*[lL]\s*\)|\[\s*(\d+)\s*\])?/i);
+            if (kind === 'tare' && mTare) {
+              const w = parseFloat(mTare[1].replace(',', '.'));
+              const c = parseInt(mTare[2] || mTare[3] || tarePerBatch, 10) || tarePerBatch;
+              if (!isNaN(w) && w >= 0) items.push({ weight: w, cages: c });
+            } else if (kind !== 'tare' && mDuck) {
+              const w = parseFloat(mDuck[1].replace(',', '.'));
+              const c = parseInt(mDuck[2] || mDuck[4] || duckCagesPerBatch, 10) || duckCagesPerBatch;
+              const b = parseInt(mDuck[3] || mDuck[5] || (c * duckBirdsPerCage), 10) || (c * duckBirdsPerCage);
+              if (!isNaN(w) && w >= 0) items.push({ weight: w, cages: c, birds: b });
+            }
+          });
+          if (items.length > 0) return sanitizeWeighEntries(items, kind);
+        }
       }
       return [];
     }
@@ -3163,6 +3297,24 @@
     bindViewportScroll();
     initExitGuard();
     goHome();
+    pullLatestFromSheet(true);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        clearTimeout(sheetSyncTimer);
+        saveState(false);
+        syncNowToSheet(false);
+      } else if (document.visibilityState === 'visible') {
+        syncAppViewportHeight();
+        pullLatestFromSheet(true);
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      clearTimeout(sheetSyncTimer);
+      saveState(false);
+      syncNowToSheet(false);
+    });
   </script>
 </body>
 </html>
