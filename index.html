@@ -403,7 +403,13 @@
         </div>
       </div>
 
-      <p id="welcome-name-error" hidden class="text-xs font-black text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center leading-snug"></p>
+      <div id="welcome-name-error-wrap" hidden class="bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center space-y-1.5">
+        <p id="welcome-name-error" class="text-xs font-black text-red-600 leading-snug"></p>
+        <button type="button" id="btn-switch-to-register" hidden onclick="setWelcomeAuthMode('register')"
+          class="w-full py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px]">
+          Chưa có TK → Chuyển sang Tạo tên mới
+        </button>
+      </div>
       <p id="welcome-name-info" hidden class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center leading-snug"></p>
 
       <button type="button" id="btn-welcome-submit" onclick="confirmWelcomeName()"
@@ -731,10 +737,10 @@
     function renderSyncBadge(statusText) {
       const badge = document.getElementById('ui-owner-name-badge');
       const status = document.getElementById('sheet-sync-status');
-      if (badge) badge.textContent = syncCfg.owner || 'Chưa đăng nhập';
+      if (badge) badge.textContent = (isLoggedIn && syncCfg.owner) ? syncCfg.owner : (syncCfg.owner ? `${syncCfg.owner} (chưa xác thực)` : 'Chưa đăng nhập');
       if (status) {
         if (statusText) status.textContent = statusText;
-        else status.textContent = syncCfg.url && syncCfg.owner ? (isLoggedIn ? 'Đã đồng bộ' : 'Sẵn sàng') : 'Offline';
+        else status.textContent = (syncCfg.url && syncCfg.owner && syncCfg.password && isLoggedIn) ? 'Đã đồng bộ' : 'Chưa đăng nhập';
       }
     }
 
@@ -773,15 +779,25 @@
     }
 
     function clearWelcomeError() {
+      const wrap = document.getElementById('welcome-name-error-wrap');
       const err = document.getElementById('welcome-name-error');
+      const btnReg = document.getElementById('btn-switch-to-register');
       const info = document.getElementById('welcome-name-info');
-      if (err) { err.hidden = true; err.textContent = ''; }
+      if (wrap) wrap.hidden = true;
+      if (err) err.textContent = '';
+      if (btnReg) btnReg.hidden = true;
       if (info) { info.hidden = true; info.textContent = ''; }
     }
 
-    function showWelcomeError(msg) {
+    function showWelcomeError(msg, allowRegisterSwitch = false) {
+      const wrap = document.getElementById('welcome-name-error-wrap');
       const err = document.getElementById('welcome-name-error');
-      if (err) { err.textContent = msg; err.hidden = false; }
+      const btnReg = document.getElementById('btn-switch-to-register');
+      const info = document.getElementById('welcome-name-info');
+      if (info) { info.hidden = true; info.textContent = ''; }
+      if (err) err.textContent = msg;
+      if (btnReg) btnReg.hidden = !allowRegisterSwitch;
+      if (wrap) wrap.hidden = false;
     }
 
     function showWelcomeInfo(msg) {
@@ -790,6 +806,10 @@
     }
 
     function enterOfflineMode() {
+      isLoggedIn = false;
+      syncCfg.owner = '';
+      syncCfg.password = '';
+      try { localStorage.removeItem(SYNC_CFG_KEY); } catch (e) {}
       closeModal('modal-welcome-name');
       renderSyncBadge('Offline');
       showToast('Đang dùng chế độ offline');
@@ -823,8 +843,31 @@
             showWelcomeError((data && data.error) || 'Không tạo được tài khoản.');
             return;
           }
-          if (data.exists) {
-            showWelcomeError('Tên sổ này đã tồn tại! Chuyển sang tab "Đã có TK" để đăng nhập.');
+          if (data.exists && !data.created) {
+            showWelcomeInfo('Tên sổ đã có, đang đăng nhập bằng mật khẩu này...');
+            const loginParams = new URLSearchParams({
+              action: 'loginOwner',
+              name: name,
+              password: password
+            });
+            const loginRes = await fetch(`${syncCfg.url}?${loginParams.toString()}`);
+            const loginData = await loginRes.json();
+            if (loginData && loginData.ok && loginData.authenticated !== false && loginData.exists !== false) {
+              syncCfg.owner = name;
+              syncCfg.password = password;
+              try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+              const ok = await pullTripsFromSheet({ silentClose: true, preloadedData: loginData });
+              if (ok) {
+                isLoggedIn = true;
+                renderSyncBadge('Đã đồng bộ');
+                closeModal('modal-welcome-name');
+                showToast(`Đã vào sổ "${name}"`);
+                return;
+              }
+            }
+            isLoggedIn = false;
+            renderSyncBadge('Chưa xác thực');
+            showWelcomeError((loginData && loginData.message) || 'Tên sổ này đã tồn tại và sai mật khẩu. Chuyển sang tab "Đã có TK" để đăng nhập.');
             return;
           }
 
@@ -837,16 +880,40 @@
           showToast(`Đã tạo sổ "${name}"`);
           if (state.trips.length > 0) pushTripsToSheet(false);
         } else {
-          showWelcomeInfo('Đang kiểm tra mật khẩu & tải dữ liệu...');
+          showWelcomeInfo('Đang kiểm tra tài khoản & mật khẩu...');
+          const params = new URLSearchParams({
+            action: 'loginOwner',
+            name: name,
+            password: password
+          });
+          const res = await fetch(`${syncCfg.url}?${params.toString()}`);
+          const data = await res.json();
+
+          if (!data || data.ok !== true) {
+            isLoggedIn = false;
+            renderSyncBadge('Chưa có TK');
+            showWelcomeError((data && (data.message || data.error)) || 'Tài khoản chưa tồn tại trên Sheet. Hãy chọn "Tạo tên mới" để đăng ký.', true);
+            return;
+          }
+          if (data.exists === false || data.notFound === true || data.authenticated === false) {
+            isLoggedIn = false;
+            renderSyncBadge('Chưa có TK / Sai MK');
+            showWelcomeError((data && data.message) || 'Tài khoản chưa tồn tại hoặc sai mật khẩu. Hãy chọn "Tạo tên mới" để đăng ký.', true);
+            return;
+          }
+
           syncCfg.owner = name;
           syncCfg.password = password;
           try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
-          const ok = await pullTripsFromSheet({ silentClose: true });
+          const ok = await pullTripsFromSheet({ silentClose: true, preloadedData: data });
           if (ok) {
             isLoggedIn = true;
+            renderSyncBadge('Đã đồng bộ');
             closeModal('modal-welcome-name');
           } else {
-            showWelcomeError('Sai tên sổ, sai mật khẩu hoặc mất mạng.');
+            isLoggedIn = false;
+            renderSyncBadge('Chưa xác thực');
+            showWelcomeError('Không tải được dữ liệu tài khoản. Kiểm tra lại tên sổ và mật khẩu.', true);
           }
         }
       } catch (e) {
@@ -908,14 +975,14 @@
     }
 
     function scheduleAutoPush() {
-      if (!syncCfg.url || !syncCfg.owner || !navigator.onLine) return;
+      if (!syncCfg.url || !syncCfg.owner || !syncCfg.password || !isLoggedIn || !navigator.onLine) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => pushTripsToSheet(false), 1200);
     }
 
     async function pushTripsToSheet(showAlert = true) {
-      if (!syncCfg.url || !syncCfg.owner) {
-        if (showAlert) openLoginModal('register');
+      if (!syncCfg.url || !syncCfg.owner || !syncCfg.password || !isLoggedIn) {
+        if (showAlert) openLoginModal('login');
         return false;
       }
       if (isSyncing) return false;
@@ -955,6 +1022,7 @@
 
     async function pullTripsFromSheet(opts = {}) {
       const silentClose = !!(opts && opts.silentClose);
+      const preloadedData = opts && opts.preloadedData ? opts.preloadedData : null;
       if (!syncCfg.url || !syncCfg.owner) {
         openLoginModal('login');
         return false;
@@ -963,42 +1031,38 @@
       isSyncing = true;
       renderSyncBadge('Đang tải...');
       try {
-        const params = new URLSearchParams({
-          action: 'loginOwner',
-          name: syncCfg.owner,
-          password: syncCfg.password
-        });
-        const res = await fetch(`${syncCfg.url}?${params.toString()}`);
-        const data = await res.json();
+        let data = preloadedData;
+        if (!data) {
+          const params = new URLSearchParams({
+            action: 'loginOwner',
+            name: syncCfg.owner,
+            password: syncCfg.password
+          });
+          const res = await fetch(`${syncCfg.url}?${params.toString()}`);
+          data = await res.json();
+        }
         if (!data || !data.ok) {
           renderSyncBadge('Lỗi tải');
           showToast((data && data.message) || 'Lỗi tải dữ liệu');
           return false;
         }
-        if (data.authenticated === false) {
+        if (data.authenticated === false || data.exists === false || data.notFound === true) {
           isLoggedIn = false;
-          renderSyncBadge('Sai mật khẩu');
-          showToast(data.message || 'Mật khẩu không đúng');
+          renderSyncBadge('Chưa có TK / Sai MK');
+          showToast(data.message || 'Tài khoản chưa tồn tại hoặc sai mật khẩu');
           return false;
         }
 
         const remoteTrips = Array.isArray(data.trips) ? data.trips : [];
-        if (remoteTrips.length === 0 && state.trips.length > 0) {
-          isLoggedIn = true;
-          renderSyncBadge('Trống (giữ máy)');
-          if (!silentClose) closeModal('modal-sync');
-          showToast('Chưa có xe mới, giữ dữ liệu trên máy');
-          return true;
-        }
-
-        const batchByName = new Map(state.batches.map(b => [b.name.trim().toLowerCase(), b]));
+        const nextBatches = [];
+        const batchByName = new Map();
         const hydratedTrips = remoteTrips.map((rt, idx) => {
           const bName = String(rt.batchName || 'Đợt cân').trim();
           const key = bName.toLowerCase();
           let batch = batchByName.get(key);
           if (!batch) {
             batch = newBatch(bName);
-            state.batches.push(batch);
+            nextBatches.push(batch);
             batchByName.set(key, batch);
           }
           return {
@@ -1021,14 +1085,22 @@
           };
         });
 
+        state.batches = nextBatches;
         state.trips = hydratedTrips;
+        state.activeTripId = null;
         finalizeLoadedState();
         saveState();
         renderHomeScreen();
         isLoggedIn = true;
-        renderSyncBadge('Đã tải về');
-        if (!silentClose) closeModal('modal-sync');
-        showToast(`Đã tải ${hydratedTrips.length} xe`);
+        if (remoteTrips.length === 0) {
+          renderSyncBadge('Sổ trống');
+          if (!silentClose) closeModal('modal-sync');
+          showToast('Tài khoản này chưa có nhóm/xe nào');
+        } else {
+          renderSyncBadge('Đã tải về');
+          if (!silentClose) closeModal('modal-sync');
+          showToast(`Đã tải ${hydratedTrips.length} xe`);
+        }
         return true;
       } catch (e) {
         renderSyncBadge('Mất mạng');
