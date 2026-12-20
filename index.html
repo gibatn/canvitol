@@ -874,11 +874,15 @@
           syncCfg.owner = name;
           syncCfg.password = password;
           try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+          state.batches = [];
+          state.trips = [];
+          state.activeTripId = null;
+          saveState();
+          renderHomeScreen();
           isLoggedIn = true;
           closeModal('modal-welcome-name');
-          renderSyncBadge('Đã đồng bộ');
-          showToast(`Đã tạo sổ "${name}"`);
-          if (state.trips.length > 0) pushTripsToSheet(false);
+          renderSyncBadge('Sổ trống');
+          showToast(`Đã tạo sổ mới "${name}"`);
         } else {
           showWelcomeInfo('Đang kiểm tra tài khoản & mật khẩu...');
           const params = new URLSearchParams({
@@ -1208,7 +1212,9 @@
     function loadState() {
       let loadedFromLocal = false;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
+        const ownerKey = (syncCfg && syncCfg.owner) ? getOwnerStorageKey() : null;
+        const raw = (ownerKey && localStorage.getItem(ownerKey))
+          || localStorage.getItem(STORAGE_KEY)
           || localStorage.getItem('app_can_vit_payment_v9')
           || localStorage.getItem('app_can_vit_payment_v8')
           || localStorage.getItem('app_can_vit_payment_v7')
@@ -1239,10 +1245,16 @@
       }
     }
 
+    function getOwnerStorageKey() {
+      const owner = String((syncCfg && syncCfg.owner) || '').trim().toLowerCase();
+      return owner ? `${STORAGE_KEY}_owner_${encodeURIComponent(owner)}` : `${STORAGE_KEY}_offline`;
+    }
+
     function saveState() {
       try {
         const raw = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, raw);
+        localStorage.setItem(getOwnerStorageKey(), raw);
         writeIndexedDbBackup(raw);
       } catch (e) {}
     }
@@ -2039,6 +2051,11 @@
 
     loadSyncCfg();
     loadState();
+    if (syncCfg.url && syncCfg.owner) {
+      state.batches = [];
+      state.trips = [];
+      state.activeTripId = null;
+    }
     bindViewportScroll();
     initExitGuard();
     goHome();
