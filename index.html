@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App Cân Vịt V9 - Sổ Cân 5 Cột</title>
+  <title>App Cân Vịt</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=1">
+  <link rel="manifest" href="./manifest.json?v=1">
+  <meta name="theme-color" content="#103c5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -26,7 +32,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    input[type="text"], input[type="number"], input[type="tel"], select {
+    input[type="text"], input[type="number"], input[type="tel"], input[type="password"], select {
       font-size: 16px;
     }
 
@@ -34,7 +40,6 @@
       display: none !important;
     }
 
-    /* Thẻ 5 ô bo tròn kiểu sổ cân mẫu, số to rõ (17px đậm 800), nén khoảng thở để đủ 5 số */
     .weigh-card {
       border-radius: 12px !important;
       padding-top: 11px !important;
@@ -78,7 +83,7 @@
       line-height: 1.08 !important;
       letter-spacing: -0.025em;
     }
-    /* Bàn phím số tích hợp ngay trên web, không kích hoạt bàn phím hệ thống */
+
     #custom-numpad {
       background: #e2e8f0;
       border-top: 1px solid #cbd5e1;
@@ -117,18 +122,6 @@
       font-size: 15px;
       font-weight: 800;
     }
-
-    .numpad-key-ok {
-      background: #103c5c;
-      color: #ffffff;
-      border-color: #103c5c;
-      font-size: 16px;
-      font-weight: 900;
-    }
-
-    .numpad-key-ok:active {
-      background: #0b2c44;
-    }
   </style>
 </head>
 <body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
@@ -147,6 +140,10 @@
           <p class="text-[11px] text-blue-200 font-semibold truncate">Quản lý nhóm đợt cân & danh sách xe</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openLoginModal('login')"
+            class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">
+            Đổi sổ
+          </button>
           <button type="button" onclick="openExitConfirmModal()"
             class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">
             Thoát
@@ -165,16 +162,13 @@
         <span class="font-extrabold text-emerald-700 tabular-nums" id="home-total-summary">0.0 kg</span>
       </div>
 
-      <div hidden class="bg-slate-50 border-b border-slate-200 px-3 py-1 shrink-0 flex items-center justify-between gap-2">
+      <div class="bg-slate-50 border-b border-slate-200 px-3 py-1 shrink-0 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="text-[11px] font-bold text-slate-500 shrink-0">Sổ của:</span>
-          <span id="ui-owner-name-badge" class="text-xs font-black text-[#103c5c] truncate">Chưa đặt tên</span>
-          <span id="sheet-sync-status" class="text-[10px] font-semibold text-slate-400 truncate"></span>
+          <span id="ui-owner-name-badge" class="text-xs font-black text-[#103c5c] truncate">Chưa đăng nhập</span>
+          <span id="sheet-sync-status" class="text-[10px] font-semibold text-slate-400 truncate">Offline</span>
         </div>
-        <button type="button" onclick="openSheetConfigModal()"
-          class="px-2 py-0.5 rounded-md text-slate-500 hover:text-[#103c5c] font-bold text-[11px] shrink-0 active:bg-slate-200/70">
-          •••
-        </button>
+
       </div>
 
       <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
@@ -182,7 +176,6 @@
 
     <!-- MÀN HÌNH 2: SỔ CÂN 5 CỘT CHI TIẾT CỦA TỪNG XE -->
     <div id="view-weigh" hidden class="flex flex-col h-full">
-
       <header class="bg-[#103c5c] text-white shrink-0">
         <div class="flex items-center justify-between px-2 py-1 gap-1">
           <button type="button" onclick="goHome()"
@@ -235,7 +228,6 @@
       </main>
 
       <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1 shrink-0 space-y-0.5">
-
         <div id="toolbar-tare" hidden class="space-y-0.5">
           <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-200 text-[11px]">
             <div class="flex items-center gap-0.5 shrink-0">
@@ -316,25 +308,19 @@
 
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
           <div class="flex-1 min-w-0 px-2 py-0.5 flex flex-col justify-center">
-            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
+            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân (3 số = kg, 1 số lẻ)</span>
             <input id="main-weight-input" type="text" readonly
               name="weigh_val_no_autofill"
               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
               data-form-type="other" data-lpignore="true" data-1p-ignore="true"
-              placeholder="Gõ 3 số (VD: 345)"
+              placeholder="VD: 345 → 34.5"
               onclick="openWebNumpad()"
               onfocus="openWebNumpad()"
               class="w-full min-w-0 text-xl sm:text-2xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent cursor-pointer">
           </div>
 
-          <button type="button" id="btn-auto3" onclick="toggleAuto3()"
-            class="px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center leading-tight shrink-0">
-            <span>Tự động</span>
-            <span>3 số: BẬT</span>
-          </button>
-
           <button type="button" onclick="submitManualWeight()"
-            class="px-3 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
+            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
             NHẬP
           </button>
         </div>
@@ -369,13 +355,67 @@
             </button>
           </div>
         </div>
-
       </section>
     </div>
-
   </div>
 
-  <!-- MODALS -->
+  <!-- MODAL ĐĂNG KÝ / ĐĂNG NHẬP TÊN & MẬT KHẨU SỔ CÂN -->
+  <div id="modal-welcome-name" hidden
+    class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
+      <div class="text-center space-y-1">
+        <div class="text-3xl">👋</div>
+        <h3 id="welcome-modal-title" class="text-lg font-black text-[#103c5c]">Đặt tên & mật khẩu sổ cân</h3>
+        <p id="welcome-modal-desc" class="text-xs text-slate-600 leading-relaxed">
+          Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-black">
+        <button type="button" id="btn-auth-mode-register" onclick="setWelcomeAuthMode('register')"
+          class="py-1.5 rounded-lg bg-[#103c5c] text-white">
+          Tạo tên mới
+        </button>
+        <button type="button" id="btn-auth-mode-login" onclick="setWelcomeAuthMode('login')"
+          class="py-1.5 rounded-lg bg-transparent text-slate-700">
+          Đã có TK
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div>
+          <label for="input-welcome-name" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên sổ / Tên của bạn</label>
+          <input id="input-welcome-name" type="text" placeholder="VD: Bảo, Anh Hai, Nam..."
+            oninput="clearWelcomeError()"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('input-welcome-password').focus(); }"
+            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-black text-base text-center text-slate-900 focus:outline-none">
+        </div>
+        <div>
+          <label for="input-welcome-password" class="block text-[11px] font-extrabold text-slate-600 mb-1">Mật khẩu / Mã PIN</label>
+          <input id="input-welcome-password" type="password" placeholder="Nhập mật khẩu..."
+            oninput="clearWelcomeError()"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWelcomeName(); }"
+            class="w-full py-2 px-3 rounded-xl border-2 border-slate-300 font-bold text-base text-center text-slate-900 focus:border-[#103c5c] focus:outline-none">
+        </div>
+      </div>
+
+      <p id="welcome-name-error" hidden class="text-xs font-black text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center leading-snug"></p>
+      <p id="welcome-name-info" hidden class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center leading-snug"></p>
+
+      <button type="button" id="btn-welcome-submit" onclick="confirmWelcomeName()"
+        class="w-full py-3 rounded-2xl bg-[#103c5c] text-white font-black text-sm active:bg-[#0b2c44]">
+        Tạo sổ & Bắt đầu
+      </button>
+
+      <div class="flex items-center justify-center pt-1 text-[11px] font-bold">
+        <button type="button" onclick="enterOfflineMode()" class="text-slate-500">
+          Dùng offline (chỉ lưu trên máy)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALS GỐC -->
   <div id="modal-edit-col" hidden onclick="if(event.target===this) closeModal('modal-edit-col')"
     class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl w-full max-w-sm p-4 border border-slate-200 space-y-2.5">
@@ -431,10 +471,10 @@
       </div>
 
       <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-[#103c5c]">VỊT Y</span>
-          <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
-            <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-black text-[#103c5c] shrink-0">VỊT Y</span>
+          <span class="text-[10.5px] font-extrabold text-slate-700 tabular-nums text-right">
+            <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con • <span id="sum-y-per-bird">0 đ/con</span>
           </span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-700">
@@ -451,10 +491,10 @@
       </div>
 
       <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-amber-900">VỊT DẠT</span>
-          <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
-            <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-black text-amber-900 shrink-0">VỊT DẠT</span>
+          <span class="text-[10.5px] font-extrabold text-slate-700 tabular-nums text-right">
+            <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con • <span id="sum-d-per-bird">0 đ/con</span>
           </span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-700">
@@ -474,6 +514,7 @@
         <div class="text-[10px] font-bold uppercase tracking-wider text-blue-200">TỔNG CỘNG THÀNH TIỀN (VNĐ)</div>
         <div id="sum-total-money" class="text-2xl font-black text-amber-300 tabular-nums mt-0.5">0 đ</div>
         <div id="sum-money-formula" class="text-[11px] text-blue-200 mt-0.5">Nhập đơn giá để tính tổng tiền</div>
+        <div id="sum-per-bird-compact" class="text-[11px] font-extrabold text-amber-200 tabular-nums mt-1">0con  0.00kg/con  0đ/con</div>
       </div>
 
       <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 space-y-2">
@@ -485,18 +526,9 @@
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 text-[11px] font-black">
-          <button type="button" id="btn-pay-cash" onclick="setPaymentMode('cash')"
-            class="py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white">
-            100% Tiền mặt
-          </button>
-          <button type="button" id="btn-pay-bank" onclick="setPaymentMode('bank')"
-            class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">
-            100% CK
-          </button>
-          <button type="button" id="btn-pay-split" onclick="setPaymentMode('split')"
-            class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">
-            Chia TM + CK
-          </button>
+          <button type="button" id="btn-pay-cash" onclick="setPaymentMode('cash')" class="py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white">100% Tiền mặt</button>
+          <button type="button" id="btn-pay-bank" onclick="setPaymentMode('bank')" class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">100% CK</button>
+          <button type="button" id="btn-pay-split" onclick="setPaymentMode('split')" class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">Chia TM + CK</button>
         </div>
 
         <div id="wrap-pay-cash" class="space-y-1">
@@ -525,88 +557,9 @@
       </div>
 
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" id="btn-save-summary" onclick="handleSaveToggle()"
-          class="py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">
-          LƯU / CHỐT SỔ
-        </button>
-        <button type="button" onclick="copySummaryText()"
-          class="py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 font-extrabold text-xs">
-          Copy bảng kê
-        </button>
-        <button type="button" onclick="closeModal('modal-summary')"
-          class="py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs">
-          ĐÓNG
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-welcome-name" hidden
-    class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
-      <div class="text-center space-y-1">
-        <div class="text-3xl">👋</div>
-        <h3 id="welcome-modal-title" class="text-lg font-black text-[#103c5c]">Đặt tên & mật khẩu sổ cân</h3>
-        <p id="welcome-modal-desc" class="text-xs text-slate-600 leading-relaxed">
-          Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-black">
-        <button type="button" id="btn-auth-mode-register" onclick="setWelcomeAuthMode('register')"
-          class="py-1.5 rounded-lg bg-[#103c5c] text-white">
-          Tạo tên mới
-        </button>
-        <button type="button" id="btn-auth-mode-login" onclick="setWelcomeAuthMode('login')"
-          class="py-1.5 rounded-lg bg-transparent text-slate-700">
-          Đã có TK
-        </button>
-      </div>
-
-      <div class="space-y-2">
-        <div>
-          <label for="input-welcome-name" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên sổ / Tên của bạn</label>
-          <input id="input-welcome-name" type="text" placeholder="VD: Bảo, Anh Hai, Nam..."
-            oninput="clearWelcomeError()"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('input-welcome-password').focus(); }"
-            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-black text-base text-center text-slate-900 focus:outline-none">
-        </div>
-        <div>
-          <label for="input-welcome-password" class="block text-[11px] font-extrabold text-slate-600 mb-1">Mật khẩu / Mã PIN</label>
-          <input id="input-welcome-password" type="password" placeholder="Nhập mật khẩu..."
-            oninput="clearWelcomeError()"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWelcomeName(); }"
-            class="w-full py-2 px-3 rounded-xl border-2 border-slate-300 font-bold text-base text-center text-slate-900 focus:border-[#103c5c] focus:outline-none">
-        </div>
-      </div>
-
-      <p id="welcome-name-error" hidden class="text-xs font-black text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center leading-snug"></p>
-      <p id="welcome-name-info" hidden class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center leading-snug"></p>
-
-      <button type="button" id="btn-welcome-submit" onclick="confirmWelcomeName()"
-        class="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-sm active:bg-amber-500">
-        KHÓA TÊN & BẮT ĐẦU CÂN
-      </button>
-    </div>
-  </div>
-
-  <div id="modal-sheet-config" hidden onclick="if(event.target===this) closeModal('modal-sheet-config')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-[#103c5c]">Cài đặt đồng bộ dữ liệu</h3>
-        <button type="button" onclick="closeModal('modal-sheet-config')" class="w-7 h-7 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-      </div>
-      <p class="text-[11px] text-slate-600 leading-relaxed">
-        Dán link Web App (<code class="text-[10px]">.../exec</code>) để tự động lưu sổ của <strong id="cfg-owner-label">bạn</strong> vào tab riêng trên hệ thống.
-      </p>
-      <input id="input-gas-url" type="text" placeholder="https://script.google.com/macros/s/.../exec"
-        onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveSheetConfigModal(); }"
-        class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-semibold text-xs text-slate-900 focus:outline-none">
-      <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" onclick="closeModal('modal-sheet-config')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Đóng</button>
-        <button type="button" onclick="syncNowToSheet(true)" class="py-2 rounded-xl bg-emerald-700 font-black text-xs text-white">Đẩy ngay</button>
-        <button type="button" onclick="saveSheetConfigModal()" class="py-2 rounded-xl bg-[#103c5c] font-black text-xs text-white">Lưu link</button>
+        <button type="button" id="btn-save-summary" onclick="handleSaveToggle()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">LƯU / CHỐT SỔ</button>
+        <button type="button" onclick="copySummaryText()" class="py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 font-extrabold text-xs">Copy bảng kê</button>
+        <button type="button" onclick="closeModal('modal-summary')" class="py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs">ĐÓNG</button>
       </div>
     </div>
   </div>
@@ -618,6 +571,10 @@
       <input id="input-batch-name" type="text" placeholder="VD: Đợt bắt 14/12"
         onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveBatchModal(); }"
         class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
+      <div>
+        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Màu nhận diện nhóm:</div>
+        <div id="batch-color-picker" class="grid grid-cols-6 gap-1.5"></div>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('modal-batch')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
         <button type="button" onclick="saveBatchModal()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu nhóm</button>
@@ -632,9 +589,7 @@
         <span class="text-lg">⚠️</span>
         <h3 class="text-base font-black text-red-700">Xác nhận xóa nhóm?</h3>
       </div>
-      <p id="delete-batch-desc" class="text-xs text-slate-700 leading-relaxed">
-        Bạn có chắc chắn muốn xóa nhóm này không? Toàn bộ các xe bên trong nhóm cũng sẽ bị xóa vĩnh viễn.
-      </p>
+      <p id="delete-batch-desc" class="text-xs text-slate-700 leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('modal-delete-batch')" class="py-2.5 rounded-xl bg-slate-100 font-extrabold text-xs text-slate-700">HỦY BỎ</button>
         <button type="button" onclick="confirmDeleteBatch()" class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">XÓA NHÓM</button>
@@ -654,9 +609,7 @@
       </div>
       <div>
         <label class="block text-[11px] font-bold text-slate-500 mb-1">Thuộc nhóm / đợt cân</label>
-        <select id="select-trip-batch"
-          class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:outline-none">
-        </select>
+        <select id="select-trip-batch" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:outline-none"></select>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('modal-rename')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
@@ -669,7 +622,7 @@
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-red-200">
       <h3 class="text-base font-black text-red-700">Xác nhận xóa xe cân?</h3>
-      <p id="delete-trip-desc" class="text-xs text-slate-600 leading-relaxed">Toàn bộ dữ liệu cân lồng, Vịt Y và Vịt Dạt của xe này sẽ bị xóa vĩnh viễn.</p>
+      <p id="delete-trip-desc" class="text-xs text-slate-600 leading-relaxed"></p>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('modal-delete-trip')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
         <button type="button" onclick="confirmDeleteTrip()" class="py-2 rounded-xl bg-red-600 font-bold text-xs text-white">Xóa xe</button>
@@ -684,9 +637,7 @@
         <span class="text-lg">🔒</span>
         <h3 class="text-base font-black text-slate-900">Xe này đã lưu</h3>
       </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Xe này đã lưu, bạn có chắc muốn mở khóa để sửa không?
-      </p>
+      <p class="text-xs text-slate-600 leading-relaxed">Xe này đã lưu, bạn có chắc muốn mở khóa để sửa không?</p>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('modal-unlock')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
         <button type="button" onclick="confirmUnlockTrip()" class="py-2 rounded-xl bg-amber-600 font-extrabold text-xs text-white">Mở khóa sửa</button>
@@ -702,36 +653,26 @@
         <h3 class="text-base font-black text-[#103c5c]">Bạn có chắc muốn thoát app không?</h3>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        Dữ liệu cân đã được lưu tự động trên máy. Chọn <strong>Ở lại app</strong> để tiếp tục làm việc hoặc <strong>Thoát app</strong> nếu bạn thật sự muốn rời khỏi trang.
+        Dữ liệu cân đã được lưu tự động trên máy. Chọn <strong>Ở lại app</strong> để tiếp tục hoặc <strong>Thoát app</strong> để rời khỏi trang.
       </p>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="cancelExitApp()"
-          class="py-2.5 rounded-xl bg-[#103c5c] font-black text-xs text-white">
-          Ở LẠI APP
-        </button>
-        <button type="button" onclick="confirmExitApp()"
-          class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">
-          THOÁT APP
-        </button>
+        <button type="button" onclick="cancelExitApp()" class="py-2.5 rounded-xl bg-[#103c5c] font-black text-xs text-white">Ở LẠI APP</button>
+        <button type="button" onclick="confirmExitApp()" class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">THOÁT APP</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'app_can_vit_payment_v9';
+    const STORAGE_KEY = 'app_can_vit_offline_v1';
+    const SYNC_CFG_KEY = 'app_can_vit_sheet_cfg_v1';
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyY1j2OJhZAseiZGBFBp0aXlBG_NeQrEIysgd0oD_5N5G73si_inY5n-IgBzoloyF1idA/exec';
     const TARE_PRESETS = [5, 6, 7, 8];
 
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyY1j2OJhZAseiZGBFBp0aXlBG_NeQrEIysgd0oD_5N5G73si_inY5n-IgBzoloyF1idA/exec';
-
-    let state = {
-      activeTripId: null,
-      auto3Digits: true,
-      deviceName: '',
-      ownerPassword: '',
-      gasUrl: DEFAULT_GAS_URL,
-      batches: [],
-      trips: []
-    };
+    let state = { activeTripId: null, batches: [], trips: [] };
+    let syncCfg = { url: DEFAULT_APPS_SCRIPT_URL, owner: '', password: '' };
+    let isSyncing = false;
+    let isLoggedIn = false;
+    let welcomeAuthMode = 'register';
 
     let activeTab = 'duck_y';
     let tarePerBatch = 5;
@@ -739,22 +680,372 @@
     let duckBirdsPerCage = 4;
 
     let editingCardIdx = null;
+    const BATCH_PALETTES = [
+      { key: 'sky', label: 'Xanh dương', swatch: '#0284c7', cardBorder: 'border-[#0284c7]', headerBg: 'bg-sky-50 border-sky-200', titleText: 'text-sky-900', badgeBg: 'bg-[#0284c7] text-white', bodyBg: 'bg-sky-50/40', tripBorder: 'border-sky-200' },
+      { key: 'emerald', label: 'Xanh ngọc', swatch: '#059669', cardBorder: 'border-[#059669]', headerBg: 'bg-emerald-50 border-emerald-200', titleText: 'text-emerald-900', badgeBg: 'bg-[#059669] text-white', bodyBg: 'bg-emerald-50/40', tripBorder: 'border-emerald-200' },
+      { key: 'amber', label: 'Vàng cam', swatch: '#d97706', cardBorder: 'border-[#d97706]', headerBg: 'bg-amber-50 border-amber-200', titleText: 'text-amber-950', badgeBg: 'bg-[#d97706] text-white', bodyBg: 'bg-amber-50/40', tripBorder: 'border-amber-200' },
+      { key: 'indigo', label: 'Tím chàm', swatch: '#4f46e5', cardBorder: 'border-[#4f46e5]', headerBg: 'bg-indigo-50 border-indigo-200', titleText: 'text-indigo-950', badgeBg: 'bg-[#4f46e5] text-white', bodyBg: 'bg-indigo-50/40', tripBorder: 'border-indigo-200' }
+    ];
+
+    function getBatchPalette(batch, index = 0) {
+      if (batch && batch.colorKey) {
+        const found = BATCH_PALETTES.find(p => p.key === batch.colorKey);
+        if (found) return found;
+      }
+      return BATCH_PALETTES[index % BATCH_PALETTES.length];
+    }
+
     let editingBatchId = null;
+    let selectedBatchColorKey = BATCH_PALETTES[0].key;
     let deletingBatchId = null;
     let deletingTripId = null;
     let pendingAfterUnlock = null;
     let toastTimer = null;
     let exitConfirmed = false;
+    let webNumpadVisible = true;
+    let syncTimer = null;
+
+    let cachedIdbInstance = null;
+    let idbWriteTimer = null;
+    let pendingIdbJson = null;
+
+    function loadSyncCfg() {
+      try {
+        const raw = localStorage.getItem(SYNC_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          syncCfg = {
+            url: DEFAULT_APPS_SCRIPT_URL,
+            owner: String(parsed.owner || '').trim(),
+            password: String(parsed.password || '').trim()
+          };
+        }
+      } catch (e) {}
+      renderSyncBadge();
+    }
+
+    function renderSyncBadge(statusText) {
+      const badge = document.getElementById('ui-owner-name-badge');
+      const status = document.getElementById('sheet-sync-status');
+      if (badge) badge.textContent = syncCfg.owner || 'Chưa đăng nhập';
+      if (status) {
+        if (statusText) status.textContent = statusText;
+        else status.textContent = syncCfg.url && syncCfg.owner ? (isLoggedIn ? 'Đã đồng bộ' : 'Sẵn sàng') : 'Offline';
+      }
+    }
+
+    function openLoginModal(mode) {
+      welcomeAuthMode = mode || (syncCfg.owner ? 'login' : 'register');
+      setWelcomeAuthMode(welcomeAuthMode);
+      document.getElementById('input-welcome-name').value = syncCfg.owner || '';
+      document.getElementById('input-welcome-password').value = syncCfg.password || '';
+      clearWelcomeError();
+      openModal('modal-welcome-name');
+      setTimeout(() => document.getElementById('input-welcome-name').focus(), 40);
+    }
+
+    function setWelcomeAuthMode(mode) {
+      welcomeAuthMode = mode === 'login' ? 'login' : 'register';
+      const btnReg = document.getElementById('btn-auth-mode-register');
+      const btnLog = document.getElementById('btn-auth-mode-login');
+      const title = document.getElementById('welcome-modal-title');
+      const desc = document.getElementById('welcome-modal-desc');
+      const submitBtn = document.getElementById('btn-welcome-submit');
+
+      if (welcomeAuthMode === 'register') {
+        btnReg.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
+        btnLog.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
+        title.textContent = 'Đặt tên & mật khẩu sổ cân';
+        desc.textContent = 'Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.';
+        submitBtn.textContent = 'Tạo sổ & Bắt đầu';
+      } else {
+        btnLog.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
+        btnReg.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
+        title.textContent = 'Đăng nhập sổ cân';
+        desc.textContent = 'Nhập tên sổ và mật khẩu đã tạo để tải dữ liệu từ Google Sheet.';
+        submitBtn.textContent = 'Đăng nhập & Tải dữ liệu';
+      }
+      clearWelcomeError();
+    }
+
+    function clearWelcomeError() {
+      const err = document.getElementById('welcome-name-error');
+      const info = document.getElementById('welcome-name-info');
+      if (err) { err.hidden = true; err.textContent = ''; }
+      if (info) { info.hidden = true; info.textContent = ''; }
+    }
+
+    function showWelcomeError(msg) {
+      const err = document.getElementById('welcome-name-error');
+      if (err) { err.textContent = msg; err.hidden = false; }
+    }
+
+    function showWelcomeInfo(msg) {
+      const info = document.getElementById('welcome-name-info');
+      if (info) { info.textContent = msg; info.hidden = false; }
+    }
+
+    function enterOfflineMode() {
+      closeModal('modal-welcome-name');
+      renderSyncBadge('Offline');
+      showToast('Đang dùng chế độ offline');
+    }
+
+    async function confirmWelcomeName() {
+      clearWelcomeError();
+      const name = document.getElementById('input-welcome-name').value.trim();
+      const password = document.getElementById('input-welcome-password').value.trim();
+
+      if (!name) { showWelcomeError('Vui lòng nhập tên sổ.'); return; }
+      if (!password) { showWelcomeError('Vui lòng nhập mật khẩu.'); return; }
+
+      const submitBtn = document.getElementById('btn-welcome-submit');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (!syncCfg.url) syncCfg.url = DEFAULT_APPS_SCRIPT_URL;
+
+        if (welcomeAuthMode === 'register') {
+          showWelcomeInfo('Đang tạo tài khoản sổ cân...');
+          const params = new URLSearchParams({
+            action: 'registerOwner',
+            name: name,
+            password: password
+          });
+          const res = await fetch(`${syncCfg.url}?${params.toString()}`);
+          const data = await res.json();
+
+          if (!data || !data.ok) {
+            showWelcomeError((data && data.error) || 'Không tạo được tài khoản.');
+            return;
+          }
+          if (data.exists) {
+            showWelcomeError('Tên sổ này đã tồn tại! Chuyển sang tab "Đã có TK" để đăng nhập.');
+            return;
+          }
+
+          syncCfg.owner = name;
+          syncCfg.password = password;
+          try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+          isLoggedIn = true;
+          closeModal('modal-welcome-name');
+          renderSyncBadge('Đã đồng bộ');
+          showToast(`Đã tạo sổ "${name}"`);
+          if (state.trips.length > 0) pushTripsToSheet(false);
+        } else {
+          showWelcomeInfo('Đang kiểm tra mật khẩu & tải dữ liệu...');
+          syncCfg.owner = name;
+          syncCfg.password = password;
+          try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+          const ok = await pullTripsFromSheet({ silentClose: true });
+          if (ok) {
+            isLoggedIn = true;
+            closeModal('modal-welcome-name');
+          } else {
+            showWelcomeError('Sai tên sổ, sai mật khẩu hoặc mất mạng.');
+          }
+        }
+      } catch (e) {
+        showWelcomeError('Không kết nối được máy chủ. Vui lòng thử lại.');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    function openSyncModal() {
+      document.getElementById('input-sync-url').value = syncCfg.url || '';
+      document.getElementById('input-sync-owner').value = syncCfg.owner || '';
+      document.getElementById('input-sync-pass').value = syncCfg.password || '';
+      openModal('modal-sync');
+    }
+
+    function saveSyncConfig() {
+      syncCfg.url = document.getElementById('input-sync-url').value.trim();
+      syncCfg.owner = document.getElementById('input-sync-owner').value.trim();
+      syncCfg.password = document.getElementById('input-sync-pass').value.trim();
+      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+      renderSyncBadge();
+      closeModal('modal-sync');
+      showToast('Đã lưu cấu hình');
+    }
+
+    function buildSheetTripsPayload() {
+      const batchMap = new Map(state.batches.map(b => [b.id, b]));
+      return state.trips.map(t => {
+        const st = calculateStats(t);
+        const b = batchMap.get(t.batchId);
+        return {
+          ...t,
+          tripId: t.id,
+          batchName: b ? b.name : 'Đợt cân',
+          tripName: t.name,
+          totalDuckCages: st.totalDuckCages,
+          totalTareCages: st.totalTareCages,
+          grossKg: st.totalDuckGrossKg,
+          tareKg: st.deductedTareKg,
+          netKg: st.totalNetKg,
+          totalBirds: st.totalDuckBirds,
+          avgKgPerBird: Number(st.avgTotal.toFixed(2)),
+          yCages: st.y.cages,
+          yBirds: st.y.birds,
+          yNetKg: st.yNetKg,
+          moneyY: st.moneyY,
+          dCages: st.d.cages,
+          dBirds: st.d.birds,
+          dNetKg: st.dNetKg,
+          priceD: st.priceD,
+          moneyD: st.moneyD,
+          totalMoney: st.totalMoney,
+          cashAmount: st.cashAmount,
+          bankAmount: st.bankAmount,
+          updatedAt: new Date().toISOString()
+        };
+      });
+    }
+
+    function scheduleAutoPush() {
+      if (!syncCfg.url || !syncCfg.owner || !navigator.onLine) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushTripsToSheet(false), 1200);
+    }
+
+    async function pushTripsToSheet(showAlert = true) {
+      if (!syncCfg.url || !syncCfg.owner) {
+        if (showAlert) openLoginModal('register');
+        return false;
+      }
+      if (isSyncing) return false;
+      isSyncing = true;
+      renderSyncBadge('Đang đẩy...');
+      try {
+        const payload = {
+          deviceName: syncCfg.owner,
+          name: syncCfg.owner,
+          ownerPassword: syncCfg.password,
+          password: syncCfg.password,
+          trips: buildSheetTripsPayload()
+        };
+        const res = await fetch(syncCfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          isLoggedIn = true;
+          renderSyncBadge('Đã đồng bộ');
+          if (showAlert) showToast(`Đã đẩy ${data.count || 0} xe lên Sheet`);
+          return true;
+        }
+        renderSyncBadge('Lỗi đẩy');
+        if (showAlert) showToast((data && data.error) || 'Lỗi đồng bộ');
+        return false;
+      } catch (e) {
+        renderSyncBadge('Mất mạng');
+        if (showAlert) showToast('Không kết nối được Sheet');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullTripsFromSheet(opts = {}) {
+      const silentClose = !!(opts && opts.silentClose);
+      if (!syncCfg.url || !syncCfg.owner) {
+        openLoginModal('login');
+        return false;
+      }
+      if (isSyncing) return false;
+      isSyncing = true;
+      renderSyncBadge('Đang tải...');
+      try {
+        const params = new URLSearchParams({
+          action: 'loginOwner',
+          name: syncCfg.owner,
+          password: syncCfg.password
+        });
+        const res = await fetch(`${syncCfg.url}?${params.toString()}`);
+        const data = await res.json();
+        if (!data || !data.ok) {
+          renderSyncBadge('Lỗi tải');
+          showToast((data && data.message) || 'Lỗi tải dữ liệu');
+          return false;
+        }
+        if (data.authenticated === false) {
+          isLoggedIn = false;
+          renderSyncBadge('Sai mật khẩu');
+          showToast(data.message || 'Mật khẩu không đúng');
+          return false;
+        }
+
+        const remoteTrips = Array.isArray(data.trips) ? data.trips : [];
+        if (remoteTrips.length === 0 && state.trips.length > 0) {
+          isLoggedIn = true;
+          renderSyncBadge('Sheet trống (giữ máy)');
+          if (!silentClose) closeModal('modal-sync');
+          showToast('Sheet chưa có xe, giữ dữ liệu trên máy');
+          return true;
+        }
+
+        const batchByName = new Map(state.batches.map(b => [b.name.trim().toLowerCase(), b]));
+        const hydratedTrips = remoteTrips.map((rt, idx) => {
+          const bName = String(rt.batchName || 'Đợt cân').trim();
+          const key = bName.toLowerCase();
+          let batch = batchByName.get(key);
+          if (!batch) {
+            batch = newBatch(bName);
+            state.batches.push(batch);
+            batchByName.set(key, batch);
+          }
+          return {
+            id: rt.tripId || rt.id || ('trip_remote_' + idx),
+            batchId: batch.id,
+            name: rt.tripName || rt.name || ('Xe Vịt #' + (idx + 1)),
+            createdAt: rt.updatedAt || new Date().toISOString(),
+            isSaved: !!rt.isSaved,
+            tares: Array.isArray(rt.tares) ? rt.tares : [],
+            tareEstEnabled: !!rt.tareEstEnabled,
+            tareTotalCages: Number(rt.tareTotalCages) || 200,
+            duckY: Array.isArray(rt.duckY) ? rt.duckY : [],
+            duckD: Array.isArray(rt.duckD) ? rt.duckD : [],
+            priceY: Number(rt.priceY) || 0,
+            priceD: Number(rt.priceD) || 0,
+            priceDManual: !!rt.priceDManual,
+            payMode: ['cash', 'bank', 'split'].includes(rt.payMode) ? rt.payMode : 'cash',
+            payAnchor: ['cash', 'bank'].includes(rt.payAnchor) ? rt.payAnchor : 'cash',
+            payAmount: Number(rt.payAmount) || 0
+          };
+        });
+
+        state.trips = hydratedTrips;
+        finalizeLoadedState();
+        saveState();
+        renderHomeScreen();
+        isLoggedIn = true;
+        renderSyncBadge('Đã tải về');
+        if (!silentClose) closeModal('modal-sync');
+        showToast(`Đã tải ${hydratedTrips.length} xe từ Sheet`);
+        return true;
+      } catch (e) {
+        renderSyncBadge('Mất mạng');
+        showToast('Không tải được từ Sheet');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
 
     function defaultBatchName() {
       const now = new Date();
       return `Đợt bắt ${now.getDate()}/${now.getMonth() + 1}`;
     }
 
-    function newBatch(name) {
+    function newBatch(name, colorKey) {
+      const autoColor = colorKey || BATCH_PALETTES[state.batches.length % BATCH_PALETTES.length].key;
       return {
         id: 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: name || defaultBatchName(),
+        colorKey: autoColor,
         createdAt: new Date().toISOString(),
         collapsed: false
       };
@@ -782,53 +1073,41 @@
     }
 
     function openAppDb(cb) {
-      if (!window.indexedDB) {
-        if (typeof cb === 'function') cb(null);
-        return;
-      }
+      if (cachedIdbInstance) { if (typeof cb === 'function') cb(cachedIdbInstance); return; }
+      if (!window.indexedDB) { if (typeof cb === 'function') cb(null); return; }
       try {
-        const req = indexedDB.open('AppCanVitDB_V9', 1);
+        const req = indexedDB.open('AppCanVitOfflineDB_V1', 1);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains('store')) {
-            db.createObjectStore('store');
-          }
+          if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
         };
-        req.onsuccess = () => cb(req.result);
-        req.onerror = () => cb(null);
-      } catch (e) {
-        if (typeof cb === 'function') cb(null);
-      }
+        req.onsuccess = () => { cachedIdbInstance = req.result; if (typeof cb === 'function') cb(cachedIdbInstance); };
+        req.onerror = () => { if (typeof cb === 'function') cb(null); };
+      } catch (e) { if (typeof cb === 'function') cb(null); }
     }
 
-    function writeIndexedDbBackup(rawJson) {
+    function flushIndexedDbNow() {
+      if (pendingIdbJson === null) return;
+      const payload = pendingIdbJson;
+      pendingIdbJson = null;
       openAppDb(db => {
         if (!db) return;
         try {
           const tx = db.transaction('store', 'readwrite');
-          tx.objectStore('store').put(rawJson, STORAGE_KEY);
+          tx.objectStore('store').put(payload, STORAGE_KEY);
         } catch (e) {}
       });
+    }
+
+    function writeIndexedDbBackup(rawJson) {
+      pendingIdbJson = rawJson;
+      clearTimeout(idbWriteTimer);
+      idbWriteTimer = setTimeout(flushIndexedDbNow, 650);
     }
 
     function normalizeAndHydrateState(parsed) {
       if (!parsed || !Array.isArray(parsed.batches)) return false;
       state.activeTripId = parsed.activeTripId || null;
-      state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
-      const incomingName = (typeof parsed.deviceName === 'string' && parsed.deviceName.trim())
-        ? parsed.deviceName.trim()
-        : '';
-      if (state.deviceName && state.deviceName.trim()) {
-        state.deviceName = state.deviceName.trim();
-      } else if (incomingName) {
-        state.deviceName = incomingName;
-      } else {
-        state.deviceName = '';
-      }
-      if (!state.ownerPassword && typeof parsed.ownerPassword === 'string') {
-        state.ownerPassword = parsed.ownerPassword;
-      }
-      state.gasUrl = (typeof parsed.gasUrl === 'string' && parsed.gasUrl.trim()) ? parsed.gasUrl.trim() : DEFAULT_GAS_URL;
       state.batches = parsed.batches;
       state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
       return true;
@@ -848,582 +1127,23 @@
         if (!['cash', 'bank'].includes(t.payAnchor)) t.payAnchor = 'cash';
         if (typeof t.payAmount !== 'number') t.payAmount = 0;
       });
-      syncDeviceInputsUI();
-      saveState(false);
     }
 
-    function ensureOwnerNamePrompt() {
-      const modal = document.getElementById('modal-welcome-name');
-      if (!modal) return;
-      if (!state.deviceName || !state.deviceName.trim()) {
-        modal.hidden = false;
-        setTimeout(() => {
-          const inp = document.getElementById('input-welcome-name');
-          if (inp) inp.focus();
-        }, 60);
-      } else {
-        modal.hidden = true;
-      }
-    }
-
-    let welcomeAuthMode = 'register';
-
-    function clearWelcomeError() {
-      const e = document.getElementById('welcome-name-error');
-      const info = document.getElementById('welcome-name-info');
-      if (e) {
-        e.hidden = true;
-        e.textContent = '';
-      }
-      if (info) {
-        info.hidden = true;
-        info.textContent = '';
-      }
-    }
-
-    function setWelcomeAuthMode(mode) {
-      welcomeAuthMode = mode === 'login' ? 'login' : 'register';
-      clearWelcomeError();
-      const btnReg = document.getElementById('btn-auth-mode-register');
-      const btnLog = document.getElementById('btn-auth-mode-login');
-      const titleEl = document.getElementById('welcome-modal-title');
-      const descEl = document.getElementById('welcome-modal-desc');
-      const submitEl = document.getElementById('btn-welcome-submit');
-
-      if (welcomeAuthMode === 'login') {
-        if (btnLog) btnLog.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
-        if (btnReg) btnReg.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
-        if (titleEl) titleEl.textContent = 'Đã có TK';
-        if (descEl) descEl.textContent = 'Nhập đúng tên TK và mật khẩu đã đặt trước đó để lấy dữ liệu nhóm & xe về máy này.';
-        if (submitEl) submitEl.textContent = 'ĐĂNG NHẬP';
-      } else {
-        if (btnReg) btnReg.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
-        if (btnLog) btnLog.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
-        if (titleEl) titleEl.textContent = 'Đặt tên & mật khẩu sổ cân';
-        if (descEl) descEl.textContent = 'Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.';
-        if (submitEl) submitEl.textContent = 'KHÓA TÊN & BẮT ĐẦU CÂN';
-      }
-    }
-
-    function lockOwnerName(rawName, rawPassword = '') {
-      const name = (rawName || '').trim();
-      const pass = String(rawPassword || '');
-      if (!name) return false;
-      if (!state.deviceName || !state.deviceName.trim()) {
-        state.deviceName = name;
-      }
-      if (pass) {
-        state.ownerPassword = pass;
-      }
-      saveState(true);
-      syncDeviceInputsUI();
-      const modal = document.getElementById('modal-welcome-name');
-      if (modal) modal.hidden = true;
-      return true;
-    }
-
-
-    const KNOWN_TABS_KEY = 'app_can_vit_known_sheet_tabs_v1';
-
-    function getKnownSheetTabs() {
-      try {
-        const raw = localStorage.getItem(KNOWN_TABS_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function rememberSheetTab(tabName) {
-      const clean = String(tabName || '').trim();
-      if (!clean) return;
-      try {
-        const current = getKnownSheetTabs();
-        const lower = clean.toLowerCase();
-        if (!current.includes(lower)) {
-          current.push(lower);
-          localStorage.setItem(KNOWN_TABS_KEY, JSON.stringify(current));
-        }
-      } catch (e) {}
-    }
-
-    function checkTabViaJsonp(baseUrl, tabName, timeoutMs = 4500) {
-      return new Promise((resolve) => {
-        const cbName = '__appCanVitCheckTabCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        let settled = false;
-        let scriptEl = null;
-
-        const cleanup = () => {
-          if (scriptEl && scriptEl.parentNode) {
-            scriptEl.parentNode.removeChild(scriptEl);
-          }
-          try {
-            delete window[cbName];
-          } catch (e) {
-            window[cbName] = undefined;
-          }
-        };
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve({ ok: false, exists: false, tabs: [] });
-        }, timeoutMs);
-
-        window[cbName] = (data) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          cleanup();
-          resolve({
-            ok: !!(data && data.ok !== false),
-            exists: !!(data && data.exists),
-            tabs: Array.isArray(data && data.tabs) ? data.tabs : []
-          });
-        };
-
-        try {
-          const sep = baseUrl.includes('?') ? '&' : '?';
-          scriptEl = document.createElement('script');
-          scriptEl.src = `${baseUrl}${sep}action=checkTab&name=${encodeURIComponent(tabName)}&callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
-          scriptEl.onerror = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            cleanup();
-            resolve({ ok: false, exists: false, tabs: [] });
-          };
-          (document.head || document.documentElement).appendChild(scriptEl);
-        } catch (e) {
-          if (!settled) {
-            settled = true;
-            clearTimeout(timer);
-            cleanup();
-            resolve({ ok: false, exists: false, tabs: [] });
-          }
-        }
-      });
-    }
-
-    async function isTabNameTakenOnSheet(tabName) {
-      const clean = String(tabName || '').trim();
-      if (!clean) return { taken: false, checkedSheet: false };
-      const lower = clean.toLowerCase();
-      if (getKnownSheetTabs().includes(lower)) {
-        return { taken: true, checkedSheet: true };
-      }
-      if (!state.gasUrl) {
-        return { taken: false, checkedSheet: false };
-      }
-
-      try {
-        const sep = state.gasUrl.includes('?') ? '&' : '?';
-        const resp = await fetch(`${state.gasUrl}${sep}action=checkTab&name=${encodeURIComponent(clean)}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          if (Array.isArray(data && data.tabs)) {
-            data.tabs.forEach(t => rememberSheetTab(t));
-          }
-          if (data && typeof data.exists === 'boolean') {
-            return { taken: data.exists, checkedSheet: true };
-          }
-        }
-      } catch (e) {}
-
-      // Fallback JSONP (avoids CORS issues on Google Apps Script web apps)
-      const jp = await checkTabViaJsonp(state.gasUrl, clean);
-      if (jp.ok) {
-        jp.tabs.forEach(t => rememberSheetTab(t));
-        return { taken: jp.exists, checkedSheet: true };
-      }
-
-      return { taken: false, checkedSheet: false };
-    }
-
-    function callGasActionJsonp(baseUrl, queryParams, timeoutMs = 6000) {
-      return new Promise((resolve) => {
-        const cbName = '__appCanVitGasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        let settled = false;
-        let scriptEl = null;
-
-        const cleanup = () => {
-          if (scriptEl && scriptEl.parentNode) {
-            scriptEl.parentNode.removeChild(scriptEl);
-          }
-          try {
-            delete window[cbName];
-          } catch (e) {
-            window[cbName] = undefined;
-          }
-        };
-
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve(null);
-        }, timeoutMs);
-
-        window[cbName] = (data) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          cleanup();
-          resolve(data || null);
-        };
-
-        try {
-          const sep = baseUrl.includes('?') ? '&' : '?';
-          const qs = Object.keys(queryParams || {})
-            .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k] ?? '')}`)
-            .join('&');
-          scriptEl = document.createElement('script');
-          scriptEl.src = `${baseUrl}${sep}${qs}&callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
-          scriptEl.onerror = () => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            cleanup();
-            resolve(null);
-          };
-          (document.head || document.documentElement).appendChild(scriptEl);
-        } catch (e) {
-          if (!settled) {
-            settled = true;
-            clearTimeout(timer);
-            cleanup();
-            resolve(null);
-          }
-        }
-      });
-    }
-
-    async function requestGasGet(queryParams) {
-      if (!state.gasUrl) return null;
-      try {
-        const sep = state.gasUrl.includes('?') ? '&' : '?';
-        const qs = Object.keys(queryParams || {})
-          .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k] ?? '')}`)
-          .join('&');
-        const resp = await fetch(`${state.gasUrl}${sep}${qs}&_t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
-        if (resp.ok) {
-          return await resp.json();
-        }
-      } catch (e) {}
-      return await callGasActionJsonp(state.gasUrl, queryParams);
-    }
-
-    function restoreTripsFromSheetRows(records) {
-      if (!Array.isArray(records) || records.length === 0) return;
-      const batchMap = new Map();
-      const restoredTrips = [];
-
-      records.forEach((r, idx) => {
-        if (!r || typeof r !== 'object') return;
-        const batchIdRaw = String(r.batchId || '').trim();
-        const batchName = String(r.batchName || r.batch || 'Đợt cân đã lưu').trim() || 'Đợt cân đã lưu';
-        const batchKey = batchIdRaw || batchName;
-        let batchObj = batchMap.get(batchKey);
-        if (!batchObj) {
-          batchObj = {
-            id: batchIdRaw || ('batch_data_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
-            name: batchName,
-            createdAt: r.updatedAt || new Date().toISOString(),
-            collapsed: false
-          };
-          batchMap.set(batchKey, batchObj);
-        }
-
-        const totalNetKg = Math.max(0, Number(r.netKg) || 0);
-        const totalBirds = Math.max(0, parseInt(r.totalBirds, 10) || 0);
-        const yCages = Math.max(0, parseInt(r.yCages, 10) || 0);
-        const yBirds = Math.max(0, parseInt(r.yBirds, 10) || 0);
-        const yNetKg = Math.max(0, Number(r.yNetKg) || 0);
-        const dCages = Math.max(0, parseInt(r.dCages, 10) || 0);
-        const dBirds = Math.max(0, parseInt(r.dBirds, 10) || 0);
-        const dNetKg = Math.max(0, Number(r.dNetKg) || 0);
-        const priceY = Math.max(0, Number(r.priceY) || 0);
-        const priceD = Math.max(0, Number(r.priceD) || 0);
-        const payMode = ['cash', 'bank', 'split'].includes(r.payMode) ? r.payMode : 'cash';
-        const cashAmount = Math.max(0, Number(r.cashAmount) || 0);
-        const bankAmount = Math.max(0, Number(r.bankAmount) || 0);
-
-        let tares = parseDetailField(r.tares || r.taresJson || r.tares_json || r.tareDetails, 'tare');
-        let duckY = parseDetailField(r.duckY || r.duckYJson || r.duckY_json || r.duck_y || r.duckYDetails, 'duck');
-        let duckD = parseDetailField(r.duckD || r.duckDJson || r.duckD_json || r.duck_d || r.duckDDetails, 'duck');
-
-        const tareKg = Math.max(0, Number(r.tareKg) || 0);
-        const tareCages = Math.max(0, parseInt(r.tareTotalCages || r.totalTareCages, 10) || 0);
-
-        if (tares.length === 0 && (tareKg > 0 || tareCages > 0)) {
-          tares.push({
-            weight: tareKg,
-            cages: tareCages > 0 ? tareCages : 1
-          });
-        }
-
-        const expandDuckFromTotal = (grossKg, cagesCount, birdsCount, fallbackBirds) => {
-          const totalC = Math.max(0, parseInt(cagesCount, 10) || 0);
-          const totalB = Math.max(0, parseInt(birdsCount, 10) || 0) || Math.max(0, parseInt(fallbackBirds, 10) || 0);
-          const totalW = Math.max(0, Math.round((Number(grossKg) || 0) * 10) / 10);
-          if (totalW <= 0 && totalC <= 0 && totalB <= 0) return [];
-
-          const effCages = totalC > 0 ? totalC : 1;
-          const step = effCages > duckCagesPerBatch ? Math.max(1, duckCagesPerBatch) : 1;
-          const numBatches = Math.ceil(effCages / step);
-          if (numBatches <= 1) {
-            return [{
-              weight: totalW,
-              cages: effCages,
-              birds: totalB
-            }];
-          }
-
-          let remC = effCages;
-          let remB = totalB;
-          const meta = [];
-          for (let i = 0; i < numBatches; i++) {
-            const c = remC >= step ? step : remC;
-            remC -= c;
-            let b = 0;
-            if (i === numBatches - 1) {
-              b = remB;
-            } else {
-              const estB = Math.min(remB, c * duckBirdsPerCage);
-              b = estB;
-              remB -= b;
-            }
-            meta.push({ cages: c, birds: b });
-          }
-
-          const totalTenths = Math.round(totalW * 10);
-          let allocatedTenths = 0;
-          return meta.map((m, i) => {
-            let wTenths = 0;
-            if (i === numBatches - 1) {
-              wTenths = Math.max(0, totalTenths - allocatedTenths);
-            } else {
-              wTenths = Math.round(totalTenths * (m.cages / effCages));
-              allocatedTenths += wTenths;
-            }
-            return {
-              weight: wTenths / 10,
-              cages: m.cages,
-              birds: m.birds
-            };
-          });
-        };
-
-        if (duckY.length === 0) {
-          const grossY = Math.max(0, Number(r.yGrossKg) || 0)
-            || (yNetKg > 0 ? Math.round((yNetKg + (dNetKg === 0 ? tareKg : 0)) * 10) / 10 : 0)
-            || (dNetKg === 0 ? totalNetKg : 0);
-          duckY = expandDuckFromTotal(grossY, yCages, yBirds, dNetKg === 0 ? totalBirds : 0);
-        }
-
-        if (duckD.length === 0) {
-          const grossD = Math.max(0, Number(r.dGrossKg) || 0) || dNetKg;
-          duckD = expandDuckFromTotal(grossD, dCages, dBirds, 0);
-        }
-
-        const payAnchor = ['cash', 'bank'].includes(r.payAnchor)
-          ? r.payAnchor
-          : (payMode === 'bank' ? 'bank' : 'cash');
-        const payAmount = (typeof r.payAmount === 'number' && !isNaN(r.payAmount))
-          ? Math.max(0, r.payAmount)
-          : (payMode === 'bank' ? bankAmount : cashAmount);
-
-        restoredTrips.push({
-          id: String(r.tripId || ('trip_data_' + idx + '_' + Math.random().toString(36).slice(2, 6))),
-          batchId: batchObj.id,
-          name: String(r.tripName || `Xe Vịt #${idx + 1}`).trim() || `Xe Vịt #${idx + 1}`,
-          createdAt: r.updatedAt || new Date().toISOString(),
-          isSaved: String(r.status || '').includes('Đã lưu') || !!r.isSaved,
-          tares,
-          tareEstEnabled: !!r.tareEstEnabled,
-          tareTotalCages: tareCages,
-          duckY,
-          duckD,
-          priceY,
-          priceD,
-          priceDManual: typeof r.priceDManual === 'boolean' ? r.priceDManual : (priceD > 0),
-          payMode,
-          payAnchor,
-          payAmount
-        });
-      });
-
-      state.batches = Array.from(batchMap.values());
-      state.trips = restoredTrips;
-      state.activeTripId = restoredTrips.length > 0 ? restoredTrips[0].id : null;
-    }
-
-    let checkingWelcomeName = false;
-
-    async function confirmWelcomeName() {
-      if (state.deviceName && state.deviceName.trim()) {
-        document.getElementById('modal-welcome-name').hidden = true;
-        return;
-      }
-      if (checkingWelcomeName) return;
-
-      const inp = document.getElementById('input-welcome-name');
-      const passInp = document.getElementById('input-welcome-password');
-      const errEl = document.getElementById('welcome-name-error');
-      const infoEl = document.getElementById('welcome-name-info');
-
-      const showErr = (msg) => {
-        if (infoEl) infoEl.hidden = true;
-        if (errEl) {
-          errEl.textContent = msg;
-          errEl.hidden = false;
-        }
-        showToast(msg);
-      };
-
-      const showInfo = (msg) => {
-        if (errEl) errEl.hidden = true;
-        if (infoEl) {
-          infoEl.textContent = msg;
-          infoEl.hidden = false;
-        }
-      };
-
-      const name = (inp ? inp.value : '').trim();
-      const password = (passInp ? passInp.value : '').trim();
-
-      if (!name) {
-        showErr('Vui lòng nhập tên của bạn');
-        if (inp) inp.focus();
-        return;
-      }
-
-      if (!password || password.length < 2) {
-        showErr('Vui lòng nhập mật khẩu / mã PIN (ít nhất 2 ký tự)');
-        if (passInp) passInp.focus();
-        return;
-      }
-
-      checkingWelcomeName = true;
-      try {
-        if (welcomeAuthMode === 'login') {
-          showInfo('Đang kiểm tra tên, mật khẩu và lấy dữ liệu...');
-          const authRes = await requestGasGet({
-            action: 'loginOwner',
-            name: name,
-            password: password
-          });
-
-          if (!authRes || authRes.ok === false) {
-            showErr((authRes && authRes.error) ? authRes.error : 'Không lấy được dữ liệu hoặc sai tên/mật khẩu');
-            return;
-          }
-
-          if (authRes.authenticated === false) {
-            showErr(authRes.message || 'Tên hoặc mật khẩu không đúng');
-            if (passInp) {
-              passInp.select();
-              passInp.focus();
-            }
-            return;
-          }
-
-          rememberSheetTab(name);
-          lockOwnerName(name, password);
-          if (Array.isArray(authRes.trips) && authRes.trips.length > 0) {
-            restoreTripsFromSheetRows(authRes.trips);
-            saveState(false);
-            renderHomeScreen();
-            showToast(`Đã lấy ${authRes.trips.length} xe của "${name}"`);
-          } else {
-            saveState(false);
-            renderHomeScreen();
-            showToast(`Đã đăng nhập tên "${name}" (chưa có dữ liệu xe)`);
-          }
-          return;
-        }
-
-        // Chế độ tạo tên mới kèm mật khẩu -> gọi registerOwner trên Script để ghi _AUTH_USERS + <Tên> + <Tên>Tab
-        showInfo('Đang tạo tài khoản và khởi tạo sheet...');
-        const regRes = await requestGasGet({
-          action: 'registerOwner',
-          name: name,
-          password: password
-        });
-
-        if (regRes && regRes.ok !== false) {
-          if (regRes.created === false || regRes.exists === true) {
-            const msg = regRes.message || `Tên "${name}" đã có, nhập tên khác hoặc bấm "Đã có TK"`;
-            showErr(msg);
-            if (inp) {
-              inp.select();
-              inp.focus();
-            }
-            return;
-          }
-          rememberSheetTab(name);
-          lockOwnerName(name, password);
-          syncNowToSheet(false);
-          showToast(`Đã tạo "${name}" kèm mật khẩu`);
-          return;
-        }
-
-        const res = await isTabNameTakenOnSheet(name);
-        if (res.taken) {
-          const msg = `Tên "${name}" đã có, nhập tên khác hoặc bấm "Đã có TK"`;
-          showErr(msg);
-          if (inp) {
-            inp.select();
-            inp.focus();
-          }
-          return;
-        }
-
-        rememberSheetTab(name);
-        lockOwnerName(name, password);
-        syncNowToSheet(false);
-        if (res.checkedSheet) {
-          showToast(`Đã khóa tên "${name}" kèm mật khẩu`);
-        } else {
-          showToast(`Đã khóa tên "${name}" kèm mật khẩu (chưa kết nối để kiểm tra)`);
-        }
-      } finally {
-        checkingWelcomeName = false;
-      }
-    }
     function loadState() {
       let loadedFromLocal = false;
       try {
-        const preLocked = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
-        if (preLocked) state.deviceName = preLocked;
-      } catch (e) {}
-      try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('app_can_vit_payment_v9')
           || localStorage.getItem('app_can_vit_payment_v8')
           || localStorage.getItem('app_can_vit_payment_v7')
           || localStorage.getItem('app_can_vit_payment_v6')
           || localStorage.getItem('app_can_vit_clean_v5');
-        if (raw) {
-          loadedFromLocal = normalizeAndHydrateState(JSON.parse(raw));
-        }
+        if (raw) loadedFromLocal = normalizeAndHydrateState(JSON.parse(raw));
       } catch (e) {}
-
       finalizeLoadedState();
-
       if (!loadedFromLocal) {
         openAppDb(db => {
-          if (!db) {
-            ensureOwnerNamePrompt();
-            return;
-          }
+          if (!db) return;
           try {
             const tx = db.transaction('store', 'readonly');
             const req = tx.objectStore('store').get(STORAGE_KEY);
@@ -1432,308 +1152,37 @@
                 try {
                   if (normalizeAndHydrateState(JSON.parse(req.result))) {
                     finalizeLoadedState();
-                    if (document.getElementById('view-home') && !document.getElementById('view-home').hidden) {
-                      renderHomeScreen();
-                    }
-                    if (document.getElementById('view-weigh') && !document.getElementById('view-weigh').hidden) {
-                      renderWeighScreen();
-                    }
+                    if (!document.getElementById('view-home').hidden) renderHomeScreen();
+                    if (!document.getElementById('view-weigh').hidden) renderWeighScreen();
                   }
                 } catch (e) {}
               }
-              ensureOwnerNamePrompt();
             };
-            req.onerror = () => ensureOwnerNamePrompt();
-          } catch (e) {
-            ensureOwnerNamePrompt();
-          }
+          } catch (e) {}
         });
-      } else {
-        ensureOwnerNamePrompt();
       }
     }
 
-    const LOCKED_NAME_KEY = 'app_can_vit_locked_owner_name_v1';
-
-    function saveState(shouldSyncSheet = true) {
+    function saveState() {
       try {
-        if (state.deviceName && state.deviceName.trim()) {
-          state.deviceName = state.deviceName.trim();
-          localStorage.setItem(LOCKED_NAME_KEY, state.deviceName);
-        } else {
-          const savedName = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
-          if (savedName) state.deviceName = savedName;
-        }
         const raw = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, raw);
         writeIndexedDbBackup(raw);
       } catch (e) {}
-      if (shouldSyncSheet) {
-        scheduleSheetSync();
-      }
     }
 
-    let isPullingSheet = false;
-    async function pullLatestFromSheet(silent = true) {
-      if (isPullingSheet) return;
-      const name = (state.deviceName || '').trim();
-      if (!name || !state.gasUrl) return;
-      isPullingSheet = true;
-      try {
-        const res = await requestGasGet({
-          action: state.ownerPassword ? 'loginOwner' : 'getTrips',
-          name: name,
-          password: state.ownerPassword || ''
-        });
-        if (res && res.ok !== false && res.authenticated !== false && Array.isArray(res.trips) && res.trips.length > 0) {
-          const prevActiveId = state.activeTripId;
-          const prevTab = activeTab;
-          const prevLocalCount = state.trips.reduce((acc, t) => acc + (t.duckY?.length || 0) + (t.duckD?.length || 0) + (t.tares?.length || 0), 0);
-          const sheetCount = res.trips.reduce((acc, r) => {
-            const yLen = parseDetailField(r.duckY || r.duckYJson || r.duckY_json || r.duck_y || r.duckYDetails, 'duck').length;
-            const dLen = parseDetailField(r.duckD || r.duckDJson || r.duckD_json || r.duck_d || r.duckDDetails, 'duck').length;
-            const tLen = parseDetailField(r.tares || r.taresJson || r.tares_json || r.tareDetails, 'tare').length;
-            return acc + yLen + dLen + tLen;
-          }, 0);
-
-          // Chỉ ghi đè khi máy chưa có dữ liệu hoặc dữ liệu trên Sheet đầy đủ/mới hơn
-          if (prevLocalCount === 0 || sheetCount >= prevLocalCount) {
-            restoreTripsFromSheetRows(res.trips);
-            if (prevActiveId && state.trips.some(t => t.id === prevActiveId)) {
-              state.activeTripId = prevActiveId;
-            }
-            activeTab = prevTab;
-            saveState(false);
-            if (!document.getElementById('view-home')?.hidden) {
-              renderHomeScreen();
-            }
-            if (!document.getElementById('view-weigh')?.hidden) {
-              renderWeighScreen();
-            }
-            if (!silent) {
-              showToast(`Đã đồng bộ ${res.trips.length} xe từ Sheet`);
-            }
-          }
-        }
-      } catch (e) {}
-      finally {
-        isPullingSheet = false;
-      }
-    }
-
-    function syncDeviceInputsUI() {
-      const ownerBadge = document.getElementById('ui-owner-name-badge');
-      const statusEl = document.getElementById('sheet-sync-status');
-      const name = (state.deviceName || '').trim();
-
-      if (ownerBadge) {
-        ownerBadge.textContent = name || 'Chưa đặt tên';
-      }
-      if (statusEl) {
-        if (!state.gasUrl) {
-          statusEl.textContent = 'Chưa gắn máy chủ';
-          statusEl.className = 'text-[10px] font-extrabold text-slate-500 truncate';
-        } else {
-          statusEl.textContent = `• Tab: ${name || 'Mac_Dinh'}`;
-          statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
-        }
-      }
-    }
-
-    function openSheetConfigModal() {
-      const m = document.getElementById('modal-sheet-config');
-      if (m) m.hidden = true;
-    }
-
-    function saveSheetConfigModal() {
-      const urlInp = document.getElementById('input-gas-url');
-      state.gasUrl = (urlInp ? urlInp.value : '').trim();
-      saveState(true);
-      syncDeviceInputsUI();
-      closeModal('modal-sheet-config');
-      if (state.gasUrl) {
-        syncNowToSheet(true);
-      } else {
-        showToast('Đã xóa link đồng bộ');
-      }
-    }
-
-    let sheetSyncTimer = null;
-    function scheduleSheetSync() {
-      if (!state.gasUrl) state.gasUrl = DEFAULT_GAS_URL;
-      if (!state.gasUrl) return;
-      clearTimeout(sheetSyncTimer);
-      sheetSyncTimer = setTimeout(() => {
-        syncNowToSheet(false);
-      }, 600);
-    }
-
-    function sanitizeWeighEntries(arr, kind) {
-      if (!Array.isArray(arr)) return [];
-      return arr.map(item => {
-        if (!item || typeof item !== 'object') return null;
-        const w = Math.max(0, Math.round((Number(item.weight) || 0) * 10) / 10);
-        const c = Math.max(0, parseInt(item.cages, 10) || 0);
-        if (kind === 'tare') {
-          return { weight: w, cages: c };
-        }
-        const b = Math.max(0, parseInt(item.birds, 10) || 0);
-        return { weight: w, cages: c, birds: b };
-      }).filter(Boolean);
-    }
-
-    function parseDetailField(val, kind) {
-      if (!val) return [];
-      if (Array.isArray(val)) return sanitizeWeighEntries(val, kind);
-      if (typeof val === 'string') {
-        const trimmed = val.trim();
-        if (!trimmed) return [];
-        try {
-          const parsed = JSON.parse(trimmed);
-          if (Array.isArray(parsed)) return sanitizeWeighEntries(parsed, kind);
-        } catch (e) {}
-
-        // Hỗ trợ chuỗi liệt kê nhiều mã cân nếu Sheet lưu dạng text (VD: "56.8(2L/8c), 56.6(2L/8c)" hoặc xuống dòng)
-        const tokens = trimmed.split(/[\n;|]+|,(?=\s*\d)/).map(s => s.trim()).filter(Boolean);
-        if (tokens.length > 0) {
-          const items = [];
-          tokens.forEach(tok => {
-            const mDuck = tok.match(/(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*(?:\(\s*(\d+)\s*[lL]\s*\/\s*(\d+)\s*[cC]\s*\)|\[\s*(\d+)\s*,\s*(\d+)\s*\])?/i);
-            const mTare = tok.match(/(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*(?:\(\s*(\d+)\s*[lL]\s*\)|\[\s*(\d+)\s*\])?/i);
-            if (kind === 'tare' && mTare) {
-              const w = parseFloat(mTare[1].replace(',', '.'));
-              const c = parseInt(mTare[2] || mTare[3] || tarePerBatch, 10) || tarePerBatch;
-              if (!isNaN(w) && w >= 0) items.push({ weight: w, cages: c });
-            } else if (kind !== 'tare' && mDuck) {
-              const w = parseFloat(mDuck[1].replace(',', '.'));
-              const c = parseInt(mDuck[2] || mDuck[4] || duckCagesPerBatch, 10) || duckCagesPerBatch;
-              const b = parseInt(mDuck[3] || mDuck[5] || (c * duckBirdsPerCage), 10) || (c * duckBirdsPerCage);
-              if (!isNaN(w) && w >= 0) items.push({ weight: w, cages: c, birds: b });
-            }
-          });
-          if (items.length > 0) return sanitizeWeighEntries(items, kind);
-        }
-      }
-      return [];
-    }
-
-    function buildSheetPayload() {
-      const deviceName = (state.deviceName || 'Mac_Dinh').trim();
-      const rows = state.trips.map(t => {
-        const b = getBatchById(t.batchId);
-        const st = calculateStats(t);
-        const taresDetail = sanitizeWeighEntries(t.tares, 'tare');
-        const duckYDetail = sanitizeWeighEntries(t.duckY, 'duck');
-        const duckDDetail = sanitizeWeighEntries(t.duckD, 'duck');
-        return {
-          deviceName,
-          batchId: t.batchId,
-          batchName: b ? b.name : 'Nhóm cân',
-          tripId: t.id,
-          tripName: t.name,
-          isSaved: !!t.isSaved,
-          totalDuckCages: st.totalDuckCages,
-          totalTareCages: st.deductedTareCages,
-          grossKg: st.totalDuckGrossKg,
-          tareKg: st.deductedTareKg,
-          netKg: st.totalNetKg,
-          totalBirds: st.totalDuckBirds,
-          avgKgPerBird: Number(st.avgTotal.toFixed(2)),
-          yCages: st.y.cages,
-          yBirds: st.y.birds,
-          yNetKg: st.yNetKg,
-          priceY: st.priceY,
-          moneyY: st.moneyY,
-          dCages: st.d.cages,
-          dBirds: st.d.birds,
-          dNetKg: st.dNetKg,
-          priceD: st.priceD,
-          moneyD: st.moneyD,
-          totalMoney: st.totalMoney,
-          payMode: t.payMode || 'cash',
-          payAnchor: t.payAnchor || 'cash',
-          payAmount: Number(t.payAmount) || 0,
-          cashAmount: st.cashAmount,
-          bankAmount: st.bankAmount,
-          tareEstEnabled: !!t.tareEstEnabled,
-          tareTotalCages: Math.max(0, parseInt(t.tareTotalCages, 10) || 0),
-          priceDManual: !!t.priceDManual,
-          tares: taresDetail,
-          duckY: duckYDetail,
-          duckD: duckDDetail,
-          taresJson: JSON.stringify(taresDetail),
-          duckYJson: JSON.stringify(duckYDetail),
-          duckDJson: JSON.stringify(duckDDetail),
-          updatedAt: new Date().toISOString()
-        };
-      });
-
-      return {
-        deviceName,
-        ownerPassword: state.ownerPassword || '',
-        syncedAt: new Date().toISOString(),
-        trips: rows
-      };
-    }
-
-    function syncNowToSheet(showFeedback) {
-      const statusEl = document.getElementById('sheet-sync-status');
-      if (!state.gasUrl) {
-        syncDeviceInputsUI();
-        return;
-      }
-
-      const payload = buildSheetPayload();
-      if (statusEl) {
-        statusEl.textContent = '• Đang lưu...';
-        statusEl.className = 'text-[10px] font-extrabold text-amber-700 truncate';
-      }
-
-      fetch(state.gasUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      }).then(() => {
-        rememberSheetTab(payload.deviceName);
-        if (statusEl) {
-          const now = new Date();
-          const hh = String(now.getHours()).padStart(2, '0');
-          const mm = String(now.getMinutes()).padStart(2, '0');
-          statusEl.textContent = `• Đã lưu (${hh}:${mm})`;
-          statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
-        }
-        if (showFeedback) showToast(`Đã lưu vào tab "${payload.deviceName}"`);
-      }).catch(() => {
-        if (statusEl) {
-          statusEl.textContent = '• Lỗi gửi (đã lưu máy)';
-          statusEl.className = 'text-[10px] font-extrabold text-red-600 truncate';
-        }
-        if (showFeedback) showToast('Chưa gửi được dữ liệu, đã lưu trên máy');
-      });
-    }
-
-    function getTrip() {
-      return state.trips.find(t => t.id === state.activeTripId) || null;
-    }
-
-    function getBatchById(id) {
-      return state.batches.find(b => b.id === id) || null;
-    }
+    function getTrip() { return state.trips.find(t => t.id === state.activeTripId) || null; }
+    function getBatchById(id) { return state.batches.find(b => b.id === id) || null; }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.hidden = false;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.hidden = true;
-      }, 3000);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
     }
 
-    function formatMoney(n) {
-      return Math.round(Number(n) || 0).toLocaleString('vi-VN');
-    }
+    function formatMoney(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN'); }
 
     function syncAppViewportHeight() {
       const bodyEl = document.getElementById('app-body');
@@ -1752,27 +1201,17 @@
     function scrollGridToLatest() {
       const area = document.getElementById('grid-scroll-area');
       if (!area) return;
-      area.scrollTop = area.scrollHeight;
-      const latestItem = area.querySelector('[data-latest-entry="1"]');
-      if (latestItem && typeof latestItem.scrollIntoView === 'function') {
-        latestItem.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
-      }
+      requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
     }
 
     function bindViewportScroll() {
       syncAppViewportHeight();
       if (window.visualViewport) {
-        const onVvChange = () => {
-          syncAppViewportHeight();
-          setTimeout(scrollGridToLatest, 40);
-        };
+        const onVvChange = () => { syncAppViewportHeight(); scrollGridToLatest(); };
         window.visualViewport.addEventListener('resize', onVvChange);
         window.visualViewport.addEventListener('scroll', onVvChange);
       }
-      window.addEventListener('resize', () => {
-        syncAppViewportHeight();
-        setTimeout(scrollGridToLatest, 40);
-      });
+      window.addEventListener('resize', () => { syncAppViewportHeight(); scrollGridToLatest(); });
     }
 
     function initExitGuard() {
@@ -1782,38 +1221,24 @@
           history.pushState({ appCanVitGuard: true }, '', window.location.href);
         }
       } catch (e) {}
-
       window.addEventListener('popstate', () => {
         if (exitConfirmed) return;
-        try {
-          history.pushState({ appCanVitGuard: true }, '', window.location.href);
-        } catch (e) {}
+        try { history.pushState({ appCanVitGuard: true }, '', window.location.href); } catch (e) {}
         openExitConfirmModal();
       });
     }
 
-    function openExitConfirmModal() {
-      openModal('modal-exit-app');
-    }
-
-    function cancelExitApp() {
-      exitConfirmed = false;
-      closeModal('modal-exit-app');
-    }
-
+    function openExitConfirmModal() { openModal('modal-exit-app'); }
+    function cancelExitApp() { exitConfirmed = false; closeModal('modal-exit-app'); }
     function confirmExitApp() {
       exitConfirmed = true;
       saveState();
+      flushIndexedDbNow();
+      pushTripsToSheet(false);
       closeModal('modal-exit-app');
-      try {
-        window.close();
-      } catch (e) {}
+      try { window.close(); } catch (e) {}
       showToast('Đã lưu & chuẩn bị thoát');
-      setTimeout(() => {
-        try {
-          history.back();
-        } catch (e) {}
-      }, 120);
+      setTimeout(() => { try { history.back(); } catch (e) {} }, 120);
     }
 
     function goHome() {
@@ -1834,11 +1259,7 @@
       if (pad) pad.hidden = !webNumpadVisible;
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.hidden = false;
-    }
-
+    function openModal(id) { const el = document.getElementById(id); if (el) el.hidden = false; }
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.hidden = true;
@@ -1851,213 +1272,168 @@
 
     function renderHomeScreen() {
       const container = document.getElementById('home-list-container');
-      let grandKg = 0;
-      let grandMoney = 0;
-
+      let grandKg = 0, grandMoney = 0;
+      const statsByTripId = new Map();
       state.trips.forEach(t => {
         const st = calculateStats(t);
+        statsByTripId.set(t.id, st);
         grandKg += st.totalNetKg;
         grandMoney += st.totalMoney;
       });
-
       document.getElementById('home-total-batches').textContent = state.batches.length;
       document.getElementById('home-total-trips').textContent = state.trips.length;
       document.getElementById('home-total-summary').textContent =
         grandMoney > 0 ? `${grandKg.toFixed(1)} kg • ${formatMoney(grandMoney)} đ` : `${grandKg.toFixed(1)} kg`;
-      syncDeviceInputsUI();
 
       if (state.batches.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center space-y-3 mt-6">
             <div class="text-3xl">📋</div>
             <h2 class="text-base font-black text-slate-800">Chưa có nhóm đợt cân nào</h2>
-            <p class="text-xs text-slate-500 leading-relaxed">
-              Tạo một nhóm mới (ví dụ: <strong>Đợt bắt 14/12</strong>, <strong>Chuồng 1</strong>...), sau đó thêm từng xe vào nhóm để bắt đầu cân.
-            </p>
-            <button type="button" onclick="openCreateBatchModal()"
-              class="w-full py-3 rounded-xl bg-[#103c5c] text-white font-black text-sm active:bg-[#0b2c44]">
-              + TẠO NHÓM MỚI
-            </button>
-          </div>
-        `;
+            <p class="text-xs text-slate-500 leading-relaxed">Tạo một nhóm mới (VD: <strong>Đợt bắt 14/12</strong>), sau đó thêm xe vào nhóm để bắt đầu cân.</p>
+            <button type="button" onclick="openCreateBatchModal()" class="w-full py-3 rounded-xl bg-[#103c5c] text-white font-black text-sm">+ TẠO NHÓM MỚI</button>
+          </div>`;
         return;
       }
 
-      container.innerHTML = state.batches.map(batch => {
-        const groupTrips = state.trips.filter(t => t.batchId === batch.id);
+      const tripsByBatch = new Map();
+      state.trips.forEach(t => {
+        const arr = tripsByBatch.get(t.batchId);
+        if (arr) arr.push(t); else tripsByBatch.set(t.batchId, [t]);
+      });
+
+      container.innerHTML = state.batches.map((batch, batchIdx) => {
+        const pal = getBatchPalette(batch, batchIdx);
+        const groupTrips = tripsByBatch.get(batch.id) || [];
         let groupKg = 0, groupBirds = 0, groupMoney = 0, groupCash = 0, groupBank = 0;
-
         groupTrips.forEach(t => {
-          const st = calculateStats(t);
-          groupKg += st.totalNetKg;
-          groupBirds += st.totalDuckBirds;
-          groupMoney += st.totalMoney;
-          groupCash += st.cashAmount;
-          groupBank += st.bankAmount;
+          const st = statsByTripId.get(t.id);
+          groupKg += st.totalNetKg; groupBirds += st.totalDuckBirds; groupMoney += st.totalMoney;
+          groupCash += st.cashAmount; groupBank += st.bankAmount;
         });
-
+        const groupKgCon = groupBirds > 0 ? (groupKg / groupBirds) : 0;
+        const groupTienCon = groupBirds > 0 ? Math.round(groupMoney / groupBirds) : 0;
         const isCollapsed = !!batch.collapsed;
 
-        const tripsHtml = isCollapsed ? '' : (
-          groupTrips.length === 0
-            ? `
-              <div class="bg-slate-50 rounded-xl border border-dashed border-slate-300 p-3 text-center space-y-2">
-                <p class="text-xs text-slate-500 font-semibold">Chưa có xe nào trong nhóm này</p>
-                <button type="button" onclick="createTripInBatch('${batch.id}', true)"
-                  class="px-3.5 py-2 rounded-lg bg-[#103c5c] text-white font-black text-xs">
-                  + TẠO XE ĐẦU TIÊN TRONG NHÓM
-                </button>
-              </div>
-            `
-            : groupTrips.map(t => {
-                const st = calculateStats(t);
-                const statusBadge = t.isSaved
-                  ? '<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-black shrink-0">ĐÃ LƯU 🔒</span>'
-                  : '<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-extrabold shrink-0">Đang cân</span>';
-
-                let payInfoHtml = '';
-                if (st.totalMoney > 0) {
-                  let payDetail = '';
-                  if (t.payMode === 'cash') {
-                    payDetail = '100% TM';
-                  } else if (t.payMode === 'bank') {
-                    payDetail = '100% CK';
-                  } else {
-                    payDetail = `TM ${formatMoney(st.cashAmount)} • CK ${formatMoney(st.bankAmount)}`;
-                  }
-                  payInfoHtml = `<div class="text-xs font-black text-red-700 tabular-nums mt-0.5">Tiền: ${formatMoney(st.totalMoney)} đ <span class="text-[10px] font-bold text-slate-500">(${payDetail})</span></div>`;
-                }
-
-                return `
-                  <div class="rounded-xl border border-slate-200 bg-white flex items-stretch overflow-hidden">
-                    <div onclick="openTripWeighScreen('${t.id}')"
-                      class="flex-1 min-w-0 p-3 active:bg-blue-50 cursor-pointer flex items-center justify-between gap-2">
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5">
-                          <span class="font-black text-sm text-slate-900 truncate">${t.name}</span>
-                          ${statusBadge}
-                        </div>
-                        <div class="text-[11px] font-bold text-slate-600 tabular-nums mt-1">
-                          Vịt (đã trừ lồng): <strong class="text-emerald-700">${st.totalNetKg.toFixed(1)} kg</strong> • ${st.totalDuckBirds} con
-                        </div>
-                        ${payInfoHtml}
-                      </div>
-                      <span class="text-xs font-black text-[#103c5c] shrink-0">Cân →</span>
+        const tripsHtml = isCollapsed ? '' : (groupTrips.length === 0
+          ? `<div class="bg-slate-50 rounded-xl border border-dashed border-slate-300 p-3 text-center space-y-2">
+               <p class="text-xs text-slate-500 font-semibold">Chưa có xe nào trong nhóm này</p>
+               <button type="button" onclick="createTripInBatch('${batch.id}', true)" class="px-3.5 py-2 rounded-lg bg-[#103c5c] text-white font-black text-xs">+ TẠO XE ĐẦU TIÊN</button>
+             </div>`
+          : groupTrips.map(t => {
+              const st = statsByTripId.get(t.id);
+              const statusBadge = t.isSaved
+                ? '<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-black shrink-0">ĐÃ LƯU 🔒</span>'
+                : '<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-extrabold shrink-0">Đang cân</span>';
+              let payInfoHtml = '';
+              if (st.totalMoney > 0) {
+                const payDetail = t.payMode === 'cash' ? '100% TM' : (t.payMode === 'bank' ? '100% CK' : `TM ${formatMoney(st.cashAmount)} • CK ${formatMoney(st.bankAmount)}`);
+                payInfoHtml = `<div class="text-xs font-black text-red-700 tabular-nums mt-0.5">Tiền: ${formatMoney(st.totalMoney)} đ <span class="text-[10px] font-bold text-slate-500">(${payDetail})</span></div>`;
+              }
+              return `
+                <div class="rounded-xl border ${pal.tripBorder} bg-white flex items-stretch overflow-hidden">
+                  <div onclick="openTripWeighScreen('${t.id}')" class="flex-1 min-w-0 p-3 active:bg-blue-50 cursor-pointer flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex items-center gap-1.5"><span class="font-black text-sm text-slate-900 truncate">${t.name}</span>${statusBadge}</div>
+                      <div class="text-[11px] font-bold text-slate-600 tabular-nums mt-1">Vịt (đã trừ lồng): <strong class="text-emerald-700">${st.totalNetKg.toFixed(1)} kg</strong> • ${st.totalDuckBirds} con</div>
+                      <div class="text-[11px] font-extrabold text-slate-700 tabular-nums mt-0.5">${st.totalDuckBirds}con  ${st.avgTotal.toFixed(2)}kg/con  ${formatMoney(st.avgPricePerBird)}đ/con</div>
+                      ${payInfoHtml}
                     </div>
-                    <button type="button" onclick="openDeleteTripFromHome('${t.id}')"
-                      class="px-3 border-l border-slate-100 bg-slate-50 text-red-600 font-black text-xs active:bg-red-50 shrink-0"
-                      title="Xóa xe này">
-                      ✕
-                    </button>
+                    <span class="text-xs font-black text-[#103c5c] shrink-0">Cân →</span>
                   </div>
-                `;
-              }).join('')
-        );
+                  <button type="button" onclick="openDeleteTripFromHome('${t.id}')" class="px-3 border-l border-slate-100 bg-slate-50 text-red-600 font-black text-xs shrink-0">✕</button>
+                </div>`;
+            }).join(''));
 
         return `
-          <div class="rounded-2xl border-2 border-slate-300 bg-white overflow-hidden">
-            <div class="bg-slate-50 p-3 border-b border-slate-200 space-y-2">
+          <div class="rounded-2xl border-2 ${pal.cardBorder} bg-white overflow-hidden" style="border-left-width: 6px; border-left-color: ${pal.swatch};">
+            <div class="${pal.headerBg} p-3 border-b space-y-2">
               <div onclick="toggleBatchCollapse('${batch.id}')" class="cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-xs font-black text-[#103c5c]">${isCollapsed ? '▶' : '▼'}</span>
-                    <h2 class="font-black text-base text-[#103c5c] truncate">${batch.name}</h2>
+                    <span class="w-3 h-3 rounded-full shrink-0 border border-white/80" style="background:${pal.swatch}"></span>
+                    <span class="text-xs font-black ${pal.titleText}">${isCollapsed ? '▶' : '▼'}</span>
+                    <h2 class="font-black text-base ${pal.titleText} truncate">${batch.name}</h2>
                   </div>
-                  <span class="text-[10px] font-extrabold bg-[#103c5c] text-white px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
+                  <span class="text-[10px] font-extrabold ${pal.badgeBg} px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
                 </div>
-
                 <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 tabular-nums">
                   <span>Tổng vịt (đã trừ lồng): <strong class="text-emerald-700">${groupKg.toFixed(1)} kg</strong> • ${groupBirds} con</span>
                 </div>
-
+                <div class="text-[11px] font-extrabold text-slate-700 tabular-nums">${groupBirds}con  ${groupKgCon.toFixed(2)}kg/con  ${formatMoney(groupTienCon)}đ/con</div>
                 <div class="bg-white rounded-xl border border-slate-200 p-2 space-y-1">
                   <div class="flex items-center justify-between text-xs font-black">
                     <span class="text-slate-600">TỔNG TIỀN NHÓM:</span>
                     <span class="text-red-700 text-sm tabular-nums">${formatMoney(groupMoney)} đ</span>
                   </div>
                   <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100 text-[11px] font-extrabold tabular-nums">
-                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg px-2 py-1 flex items-center justify-between">
-                      <span class="text-emerald-800">Tiền mặt:</span>
-                      <span class="text-emerald-900">${formatMoney(groupCash)} đ</span>
-                    </div>
-                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg px-2 py-1 flex items-center justify-between">
-                      <span class="text-[#103c5c]">CK:</span>
-                      <span class="text-[#103c5c]">${formatMoney(groupBank)} đ</span>
-                    </div>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-emerald-800">Tiền mặt:</span><span class="text-emerald-900">${formatMoney(groupCash)} đ</span></div>
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-[#103c5c]">CK:</span><span class="text-[#103c5c]">${formatMoney(groupBank)} đ</span></div>
                   </div>
                 </div>
               </div>
-
               <div class="flex items-center gap-1.5 pt-0.5">
-                <button type="button" onclick="createTripInBatch('${batch.id}', true)"
-                  class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#103c5c] text-white text-xs font-black active:bg-[#0b2c44]">
-                  + Thêm xe
-                </button>
-                <button type="button" onclick="openEditBatchModal('${batch.id}')"
-                  class="py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-extrabold active:bg-slate-100">
-                  Đổi tên
-                </button>
-                <button type="button" onclick="openDeleteBatchConfirmModal('${batch.id}')"
-                  class="py-1.5 px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold active:bg-red-100">
-                  Xóa nhóm
-                </button>
+                <button type="button" onclick="createTripInBatch('${batch.id}', true)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#103c5c] text-white text-xs font-black">+ Thêm xe</button>
+                <button type="button" onclick="openEditBatchModal('${batch.id}')" class="py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">Đổi tên</button>
+                <button type="button" onclick="openDeleteBatchConfirmModal('${batch.id}')" class="py-1.5 px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold">Xóa nhóm</button>
               </div>
             </div>
-
-            ${isCollapsed ? '' : `<div class="p-2.5 space-y-2 bg-slate-100/60">${tripsHtml}</div>`}
-          </div>
-        `;
+            ${isCollapsed ? '' : `<div class="p-2.5 space-y-2 ${pal.bodyBg}">${tripsHtml}</div>`}
+          </div>`;
       }).join('');
     }
 
     function toggleBatchCollapse(batchId) {
       const b = state.batches.find(x => x.id === batchId);
       if (!b) return;
-      b.collapsed = !b.collapsed;
-      saveState();
-      renderHomeScreen();
+      b.collapsed = !b.collapsed; saveState(); renderHomeScreen();
     }
+
+    function renderBatchColorPicker() {
+      const el = document.getElementById('batch-color-picker');
+      if (!el) return;
+      el.innerHTML = BATCH_PALETTES.map(p => `
+        <button type="button" onclick="selectBatchColor('${p.key}')" title="${p.label}"
+          class="h-8 rounded-xl flex items-center justify-center border-2 ${selectedBatchColorKey === p.key ? 'border-slate-900 scale-105 ring-2 ring-slate-300' : 'border-white opacity-85'}">
+          <span class="w-5 h-5 rounded-full" style="background:${p.swatch}"></span>
+        </button>`).join('');
+    }
+
+    function selectBatchColor(key) { selectedBatchColorKey = key; renderBatchColorPicker(); }
 
     function openCreateBatchModal() {
       editingBatchId = null;
+      selectedBatchColorKey = BATCH_PALETTES[state.batches.length % BATCH_PALETTES.length].key;
       document.getElementById('modal-batch-title').textContent = 'Tạo nhóm / đợt cân mới';
       document.getElementById('input-batch-name').value = `${defaultBatchName()} (#${state.batches.length + 1})`;
-      openModal('modal-batch');
+      renderBatchColorPicker(); openModal('modal-batch');
       setTimeout(() => document.getElementById('input-batch-name').select(), 40);
     }
 
     function openEditBatchModal(batchId) {
-      const b = state.batches.find(x => x.id === batchId);
-      if (!b) return;
+      const idx = state.batches.findIndex(x => x.id === batchId);
+      if (idx === -1) return;
       editingBatchId = batchId;
-      document.getElementById('modal-batch-title').textContent = 'Đổi tên nhóm / đợt cân';
-      document.getElementById('input-batch-name').value = b.name;
-      openModal('modal-batch');
+      selectedBatchColorKey = getBatchPalette(state.batches[idx], idx).key;
+      document.getElementById('modal-batch-title').textContent = 'Sửa nhóm / màu nhóm';
+      document.getElementById('input-batch-name').value = state.batches[idx].name;
+      renderBatchColorPicker(); openModal('modal-batch');
       setTimeout(() => document.getElementById('input-batch-name').select(), 40);
     }
 
     function saveBatchModal() {
       const name = document.getElementById('input-batch-name').value.trim();
-      if (!name) {
-        closeModal('modal-batch');
-        return;
-      }
-
+      if (!name) { closeModal('modal-batch'); return; }
       if (editingBatchId) {
         const b = state.batches.find(x => x.id === editingBatchId);
-        if (b) b.name = name;
-        saveState();
-        closeModal('modal-batch');
-        renderHomeScreen();
-        showToast('Đã đổi tên nhóm');
+        if (b) { b.name = name; b.colorKey = selectedBatchColorKey; }
+        saveState(); closeModal('modal-batch'); renderHomeScreen(); showToast('Đã cập nhật nhóm & màu');
       } else {
-        const b = newBatch(name);
+        const b = newBatch(name, selectedBatchColorKey);
         state.batches.unshift(b);
-        saveState();
-        closeModal('modal-batch');
-        renderHomeScreen();
-        showToast(`Đã tạo nhóm "${b.name}"`);
+        saveState(); closeModal('modal-batch'); renderHomeScreen(); showToast(`Đã tạo nhóm "${b.name}"`);
       }
+      scheduleAutoPush();
     }
 
     function openDeleteBatchConfirmModal(batchId) {
@@ -2065,25 +1441,17 @@
       if (!b) return;
       deletingBatchId = batchId;
       const count = state.trips.filter(t => t.batchId === batchId).length;
-      document.getElementById('delete-batch-desc').innerHTML =
-        `Bạn có chắc chắn muốn xóa nhóm <strong>"${b.name}"</strong> (${count} xe bên trong) không? Toàn bộ dữ liệu của nhóm này sẽ bị xóa vĩnh viễn.`;
+      document.getElementById('delete-batch-desc').innerHTML = `Xóa nhóm <strong>"${b.name}"</strong> (${count} xe) vĩnh viễn?`;
       openModal('modal-delete-batch');
     }
 
     function confirmDeleteBatch() {
-      if (!deletingBatchId) {
-        closeModal('modal-delete-batch');
-        return;
-      }
+      if (!deletingBatchId) { closeModal('modal-delete-batch'); return; }
       state.trips = state.trips.filter(t => t.batchId !== deletingBatchId);
       state.batches = state.batches.filter(b => b.id !== deletingBatchId);
-      if (state.activeTripId && !state.trips.some(t => t.id === state.activeTripId)) {
-        state.activeTripId = null;
-      }
-      saveState();
-      closeModal('modal-delete-batch');
-      renderHomeScreen();
-      showToast('Đã xóa nhóm');
+      if (state.activeTripId && !state.trips.some(t => t.id === state.activeTripId)) state.activeTripId = null;
+      saveState(); closeModal('modal-delete-batch'); renderHomeScreen(); showToast('Đã xóa nhóm');
+      scheduleAutoPush();
     }
 
     function createTripInBatch(batchId, openImmediately) {
@@ -2092,67 +1460,41 @@
       b.collapsed = false;
       const countInBatch = state.trips.filter(t => t.batchId === batchId).length + 1;
       const t = newTrip(`Xe Vịt #${countInBatch}`, batchId);
-      state.trips.unshift(t);
-      saveState();
-
-      if (openImmediately) {
-        activeTab = 'tare';
-        openTripWeighScreen(t.id);
-        showToast(`Đã tạo ${t.name}`);
-      } else {
-        renderHomeScreen();
-        showToast(`Đã thêm ${t.name}`);
-      }
+      state.trips.unshift(t); saveState();
+      if (openImmediately) { activeTab = 'tare'; openTripWeighScreen(t.id); showToast(`Đã tạo ${t.name}`); }
+      else { renderHomeScreen(); showToast(`Đã thêm ${t.name}`); }
     }
 
     function openDeleteTripFromHome(tripId) {
       const trip = state.trips.find(t => t.id === tripId);
       if (!trip) return;
       deletingTripId = trip.id;
-      document.getElementById('delete-trip-desc').textContent =
-        `Bạn có chắc chắn muốn xóa "${trip.name}"${trip.isSaved ? ' (xe này đang ở trạng thái ĐÃ LƯU 🔒)' : ''} không? Toàn bộ dữ liệu cân của xe sẽ bị xóa vĩnh viễn.`;
+      document.getElementById('delete-trip-desc').textContent = `Xóa "${trip.name}" vĩnh viễn?`;
       openModal('modal-delete-trip');
     }
 
     function confirmDeleteTrip() {
       if (deletingTripId) {
         state.trips = state.trips.filter(t => t.id !== deletingTripId);
-        if (state.activeTripId === deletingTripId) {
-          state.activeTripId = null;
-        }
+        if (state.activeTripId === deletingTripId) state.activeTripId = null;
         saveState();
       }
-      closeModal('modal-delete-trip');
-      renderHomeScreen();
-      showToast('Đã xóa xe');
+      closeModal('modal-delete-trip'); renderHomeScreen(); showToast('Đã xóa xe');
+      scheduleAutoPush();
     }
 
-    function guardFocus(inputEl) {
+    function guardFocus() {
       const trip = getTrip();
-      if (trip && trip.isSaved) {
-        trip.isSaved = false;
-        saveState();
-        renderWeighScreen();
-        showToast('Đã tự mở khóa để nhập tiếp');
-      }
-      setTimeout(() => {
-        syncAppViewportHeight();
-        scrollGridToLatest();
-      }, 60);
+      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); showToast('Đã tự mở khóa để nhập tiếp'); }
+      setTimeout(() => { syncAppViewportHeight(); scrollGridToLatest(); }, 60);
     }
 
     function confirmUnlockTrip() {
       const trip = getTrip();
-      if (trip) {
-        trip.isSaved = false;
-        saveState();
-      }
+      if (trip) { trip.isSaved = false; saveState(); }
       const next = pendingAfterUnlock;
-      closeModal('modal-unlock');
-      renderWeighScreen();
-      if (!document.getElementById('modal-summary').hidden) {
-        refreshSummaryNumbers();
-      }
+      closeModal('modal-unlock'); renderWeighScreen();
+      if (!document.getElementById('modal-summary').hidden) refreshSummaryNumbers();
       showToast('Đã mở khóa để sửa');
       if (typeof next === 'function') next();
     }
@@ -2160,23 +1502,11 @@
     function handleSaveToggle() {
       const trip = getTrip();
       if (!trip) return;
-      if (trip.isSaved) {
-        trip.isSaved = false;
-        saveState();
-        renderWeighScreen();
-        if (!document.getElementById('modal-summary').hidden) {
-          refreshSummaryNumbers();
-        }
-        showToast('Đã mở khóa xe');
-        return;
-      }
-      trip.isSaved = true;
-      saveState();
-      renderWeighScreen();
-      if (!document.getElementById('modal-summary').hidden) {
-        refreshSummaryNumbers();
-      }
-      showToast('Đã lưu & khóa xe 🔒');
+      trip.isSaved = !trip.isSaved;
+      saveState(); renderWeighScreen();
+      if (!document.getElementById('modal-summary').hidden) refreshSummaryNumbers();
+      showToast(trip.isSaved ? 'Đã lưu & khóa xe 🔒' : 'Đã mở khóa xe');
+      if (trip.isSaved) pushTripsToSheet(false);
     }
 
     function sumDuckList(arr) {
@@ -2184,18 +1514,9 @@
       for (let i = 0; i < arr.length; i++) {
         const w = Number(arr[i].weight) || 0;
         kg += w;
-        if (w > 0) {
-          cages += Number(arr[i].cages) || 0;
-          birds += Number(arr[i].birds) || 0;
-          count++;
-        }
+        if (w > 0) { cages += Number(arr[i].cages) || 0; birds += Number(arr[i].birds) || 0; count++; }
       }
-      return {
-        kg: Math.round(kg * 10) / 10,
-        cages,
-        birds,
-        count
-      };
+      return { kg: Math.round(kg * 10) / 10, cages, birds, count };
     }
 
     function calculateStats(trip) {
@@ -2203,377 +1524,139 @@
       for (let i = 0; i < trip.tares.length; i++) {
         const w = Number(trip.tares[i].weight) || 0;
         sampleTareKg += w;
-        if (w > 0) {
-          sampleTareCages += Number(trip.tares[i].cages) || 0;
-          sampleCount++;
-        }
+        if (w > 0) { sampleTareCages += Number(trip.tares[i].cages) || 0; sampleCount++; }
       }
       sampleTareKg = Math.round(sampleTareKg * 10) / 10;
-
       const avgKgPerCage = sampleTareCages > 0 ? (sampleTareKg / sampleTareCages) : 0;
       const estTotalCages = Math.max(0, parseInt(trip.tareTotalCages, 10) || 0);
       const cagesPerUnit = Math.max(1, parseInt(tarePerBatch, 10) || 5);
-
       const totalTareCages = trip.tareEstEnabled ? estTotalCages : sampleTareCages;
-      const displayTareCodeCount = trip.tareEstEnabled
-        ? Math.ceil(estTotalCages / cagesPerUnit)
-        : sampleCount;
-
-      const totalTareKg = trip.tareEstEnabled
-        ? Math.round((avgKgPerCage * estTotalCages) * 10) / 10
-        : sampleTareKg;
+      const displayTareCodeCount = trip.tareEstEnabled ? Math.ceil(estTotalCages / cagesPerUnit) : sampleCount;
+      const totalTareKg = trip.tareEstEnabled ? Math.round((avgKgPerCage * estTotalCages) * 10) / 10 : sampleTareKg;
 
       const y = sumDuckList(trip.duckY);
       const d = sumDuckList(trip.duckD);
-
       const totalDuckCages = y.cages + d.cages;
       const totalDuckGrossKg = Math.round((y.kg + d.kg) * 10) / 10;
       const totalDuckBirds = y.birds + d.birds;
-
       const isExcessCages = totalTareCages > totalDuckCages && totalDuckCages > 0;
       const excessCages = Math.max(0, totalTareCages - totalDuckCages);
 
-      let deductedTareCages = 0;
-      let deductedTareKg = 0;
-      let yDeductKg = 0;
-      let dDeductKg = 0;
-
-      if (totalDuckCages === 0) {
-        deductedTareCages = 0;
-        deductedTareKg = 0;
-      } else if (isExcessCages) {
-        deductedTareCages = totalDuckCages;
-        yDeductKg = Math.round((avgKgPerCage * y.cages) * 10) / 10;
-        dDeductKg = Math.round((avgKgPerCage * d.cages) * 10) / 10;
-        deductedTareKg = Math.round((yDeductKg + dDeductKg) * 10) / 10;
-      } else {
-        deductedTareCages = totalTareCages;
-        deductedTareKg = totalTareKg;
-        yDeductKg = Math.round((deductedTareKg * (y.cages / totalDuckCages)) * 10) / 10;
-        dDeductKg = Math.max(0, Math.round((deductedTareKg - yDeductKg) * 10) / 10);
+      let deductedTareCages = 0, deductedTareKg = 0, yDeductKg = 0, dDeductKg = 0;
+      if (totalDuckCages > 0) {
+        if (isExcessCages) {
+          deductedTareCages = totalDuckCages;
+          yDeductKg = Math.round((avgKgPerCage * y.cages) * 10) / 10;
+          dDeductKg = Math.round((avgKgPerCage * d.cages) * 10) / 10;
+          deductedTareKg = Math.round((yDeductKg + dDeductKg) * 10) / 10;
+        } else {
+          deductedTareCages = totalTareCages;
+          deductedTareKg = totalTareKg;
+          yDeductKg = Math.round((deductedTareKg * (y.cages / totalDuckCages)) * 10) / 10;
+          dDeductKg = Math.max(0, Math.round((deductedTareKg - yDeductKg) * 10) / 10);
+        }
       }
 
       const yNetKg = Math.max(0, Math.round((y.kg - yDeductKg) * 10) / 10);
       const dNetKg = Math.max(0, Math.round((d.kg - dDeductKg) * 10) / 10);
       const totalNetKg = Math.max(0, Math.round((totalDuckGrossKg - deductedTareKg) * 10) / 10);
-
       const avgTotal = totalDuckBirds > 0 ? totalNetKg / totalDuckBirds : 0;
       const avgY = y.birds > 0 ? yNetKg / y.birds : 0;
       const avgD = d.birds > 0 ? dNetKg / d.birds : 0;
 
       const priceY = Number(trip.priceY) || 0;
-      const effectivePriceD = trip.priceDManual
-        ? Math.max(0, Number(trip.priceD) || 0)
-        : (priceY > 0 ? Math.max(0, priceY - 3000) : Math.max(0, Number(trip.priceD) || 0));
-
+      const effectivePriceD = trip.priceDManual ? Math.max(0, Number(trip.priceD) || 0) : (priceY > 0 ? Math.max(0, priceY - 3000) : Math.max(0, Number(trip.priceD) || 0));
       const moneyY = Math.round(yNetKg * priceY);
       const moneyD = Math.round(dNetKg * effectivePriceD);
       const totalMoney = moneyY + moneyD;
+      const avgPricePerBird = totalDuckBirds > 0 ? Math.round(totalMoney / totalDuckBirds) : 0;
+      const avgPriceY = y.birds > 0 ? Math.round(moneyY / y.birds) : 0;
+      const avgPriceD = d.birds > 0 ? Math.round(moneyD / d.birds) : 0;
 
       const payMode = trip.payMode || 'cash';
       const payAnchor = trip.payAnchor || 'cash';
       const rawAnchorAmt = Math.max(0, Math.round(Number(trip.payAmount) || 0));
-
-      let cashAmount = 0;
-      let bankAmount = 0;
-      let payOverAmount = 0;
-
-      if (payMode === 'cash') {
-        cashAmount = totalMoney;
-        bankAmount = 0;
-      } else if (payMode === 'bank') {
-        cashAmount = 0;
-        bankAmount = totalMoney;
-      } else {
-        if (payAnchor === 'cash') {
-          cashAmount = rawAnchorAmt;
-          bankAmount = Math.max(0, totalMoney - cashAmount);
-          if (cashAmount > totalMoney && totalMoney > 0) {
-            payOverAmount = cashAmount - totalMoney;
-          }
-        } else {
-          bankAmount = rawAnchorAmt;
-          cashAmount = Math.max(0, totalMoney - bankAmount);
-          if (bankAmount > totalMoney && totalMoney > 0) {
-            payOverAmount = bankAmount - totalMoney;
-          }
-        }
-      }
+      let cashAmount = 0, bankAmount = 0, payOverAmount = 0;
+      if (payMode === 'cash') cashAmount = totalMoney;
+      else if (payMode === 'bank') bankAmount = totalMoney;
+      else if (payAnchor === 'cash') { cashAmount = rawAnchorAmt; bankAmount = Math.max(0, totalMoney - cashAmount); if (cashAmount > totalMoney && totalMoney > 0) payOverAmount = cashAmount - totalMoney; }
+      else { bankAmount = rawAnchorAmt; cashAmount = Math.max(0, totalMoney - bankAmount); if (bankAmount > totalMoney && totalMoney > 0) payOverAmount = bankAmount - totalMoney; }
 
       return {
-        sampleTareKg, sampleTareCages, sampleCount, displayTareCodeCount,
-        avgKgPerCage, estTotalCages, totalTareCages, totalTareKg,
-        deductedTareCages, deductedTareKg, isExcessCages, excessCages,
-        y, d, yNetKg, dNetKg, avgY, avgD,
-        priceY, priceD: effectivePriceD, moneyY, moneyD,
-        totalDuckCages, totalDuckGrossKg, totalDuckBirds, totalNetKg, avgTotal,
-        totalMoney, cashAmount, bankAmount, payOverAmount
+        sampleTareKg, sampleTareCages, sampleCount, displayTareCodeCount, avgKgPerCage, estTotalCages,
+        totalTareCages, totalTareKg, deductedTareCages, deductedTareKg, isExcessCages, excessCages,
+        y, d, yNetKg, dNetKg, avgY, avgD, avgPriceY, avgPriceD, priceY, priceD: effectivePriceD,
+        moneyY, moneyD, totalDuckCages, totalDuckGrossKg, totalDuckBirds, totalNetKg, avgTotal,
+        avgPricePerBird, totalMoney, cashAmount, bankAmount, payOverAmount
       };
     }
 
-    function switchTab(tab) {
-      activeTab = tab;
-      renderWeighScreen();
-      const trip = getTrip();
-      if (trip && !trip.isSaved) {
-        openWebNumpad();
-      }
-    }
-
-    function setTarePerBatch(n) {
-      tarePerBatch = n;
-      document.getElementById('input-tare-per-batch').value = n;
-      syncTareBatchButtons();
-      refreshBadgesAndStats();
-    }
-
-    function updateTarePerBatch(inputEl) {
-      const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
-      inputEl.value = digits;
-      const n = parseInt(digits, 10);
-      if (!isNaN(n) && n >= 1) {
-        tarePerBatch = n;
-        syncTareBatchButtons();
-        refreshBadgesAndStats();
-      }
-    }
-
-    function syncTareBatchButtons() {
-      TARE_PRESETS.forEach(n => {
-        const btn = document.getElementById('btn-tare-c' + n);
-        if (!btn) return;
-        btn.className = tarePerBatch === n
-          ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]'
-          : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
-      });
-    }
-
-    function toggleTareEstimate() {
-      const trip = getTrip();
-      trip.tareEstEnabled = !trip.tareEstEnabled;
-      saveState();
-      renderWeighScreen();
-      showToast(trip.tareEstEnabled ? 'Ước tính lồng: BẬT' : 'Ước tính lồng: TẮT');
-    }
-
-    function updateTareTotalCages(inputEl) {
-      const trip = getTrip();
-      const digits = inputEl.value.replace(/\D/g, '').slice(0, 4);
-      inputEl.value = digits;
-      trip.tareTotalCages = parseInt(digits, 10) || 0;
-      saveState();
-      refreshBadgesAndStats();
-    }
-
-    function setDuckCagesPerBatch(n) {
-      duckCagesPerBatch = n;
-      document.getElementById('input-cages-per-batch').value = n;
-      syncToolbarButtons();
-      updateToolbarNotes();
-    }
-
-    function handleCustomCagesInput(inputEl) {
-      const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
-      inputEl.value = digits;
-      const val = parseInt(digits, 10);
-      if (!isNaN(val) && val >= 1) {
-        duckCagesPerBatch = val;
-        syncToolbarButtons();
-        updateToolbarNotes();
-      }
-    }
-
-    function setDuckBirdsPerCage(n) {
-      const val = parseInt(n, 10);
-      if (!isNaN(val) && val >= 1 && val <= 99) {
-        duckBirdsPerCage = val;
-        document.getElementById('input-birds-per-cage').value = val;
-        syncToolbarButtons();
-        updateToolbarNotes();
-      }
-    }
-
-    function handleCustomBirdsInput(inputEl) {
-      const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
-      inputEl.value = digits;
-      const val = parseInt(digits, 10);
-      if (!isNaN(val) && val >= 1) {
-        duckBirdsPerCage = val;
-        syncToolbarButtons();
-        updateToolbarNotes();
-      }
-    }
-
-    function toggleAuto3() {
-      state.auto3Digits = !state.auto3Digits;
-      saveState();
-      syncAuto3UI();
-      showToast(state.auto3Digits ? 'Tự động 3 số: BẬT' : 'Tự động 3 số: TẮT');
-    }
-
-    function syncAuto3UI() {
-      const btn = document.getElementById('btn-auto3');
-      const inp = document.getElementById('main-weight-input');
-      if (state.auto3Digits) {
-        btn.className = 'px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center leading-tight shrink-0';
-        btn.innerHTML = '<span>Tự động</span><span>3 số: BẬT</span>';
-        inp.placeholder = 'VD: 345 → 34.5';
-      } else {
-        btn.className = 'px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-slate-100 text-slate-600 flex flex-col items-center justify-center leading-tight shrink-0';
-        btn.innerHTML = '<span>Tự động</span><span>3 số: TẮT</span>';
-        inp.placeholder = 'Nhập số...';
-      }
-    }
-
-    let webNumpadVisible = true;
+    function switchTab(tab) { activeTab = tab; renderWeighScreen(); const trip = getTrip(); if (trip && !trip.isSaved) openWebNumpad(); }
+    function setTarePerBatch(n) { tarePerBatch = n; document.getElementById('input-tare-per-batch').value = n; syncTareBatchButtons(); refreshBadgesAndStats(); }
+    function updateTarePerBatch(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const n = parseInt(digits, 10); if (!isNaN(n) && n >= 1) { tarePerBatch = n; syncTareBatchButtons(); refreshBadgesAndStats(); } }
+    function syncTareBatchButtons() { TARE_PRESETS.forEach(n => { const btn = document.getElementById('btn-tare-c' + n); if (btn) btn.className = tarePerBatch === n ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]' : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300'; }); }
+    function toggleTareEstimate() { const trip = getTrip(); trip.tareEstEnabled = !trip.tareEstEnabled; saveState(); renderWeighScreen(); showToast(trip.tareEstEnabled ? 'Ước tính lồng: BẬT' : 'Ước tính lồng: TẮT'); }
+    function updateTareTotalCages(inputEl) { const trip = getTrip(); const digits = inputEl.value.replace(/\D/g, '').slice(0, 4); inputEl.value = digits; trip.tareTotalCages = parseInt(digits, 10) || 0; saveState(); refreshBadgesAndStats(); }
+    function setDuckCagesPerBatch(n) { duckCagesPerBatch = n; document.getElementById('input-cages-per-batch').value = n; syncToolbarButtons(); updateToolbarNotes(); }
+    function handleCustomCagesInput(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const val = parseInt(digits, 10); if (!isNaN(val) && val >= 1) { duckCagesPerBatch = val; syncToolbarButtons(); updateToolbarNotes(); } }
+    function setDuckBirdsPerCage(n) { const val = parseInt(n, 10); if (!isNaN(val) && val >= 1 && val <= 99) { duckBirdsPerCage = val; document.getElementById('input-birds-per-cage').value = val; syncToolbarButtons(); updateToolbarNotes(); } }
+    function handleCustomBirdsInput(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const val = parseInt(digits, 10); if (!isNaN(val) && val >= 1) { duckBirdsPerCage = val; syncToolbarButtons(); updateToolbarNotes(); } }
 
     function openWebNumpad() {
       const trip = getTrip();
-      if (trip && trip.isSaved) {
-        trip.isSaved = false;
-        saveState();
-        renderWeighScreen();
-        showToast('Đã tự mở khóa để nhập tiếp');
-      }
+      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); showToast('Đã tự mở khóa để nhập tiếp'); }
       webNumpadVisible = true;
       const pad = document.getElementById('custom-numpad');
       if (pad) pad.hidden = false;
-      syncAppViewportHeight();
-      scrollGridToLatest();
+      syncAppViewportHeight(); scrollGridToLatest();
     }
 
-    function toggleWebNumpad() {
-      webNumpadVisible = !webNumpadVisible;
-      const pad = document.getElementById('custom-numpad');
-      if (pad) pad.hidden = !webNumpadVisible;
-      syncAppViewportHeight();
-      scrollGridToLatest();
-    }
-
-    function numpadPressDigit(d) {
-      openWebNumpad();
-      const inp = document.getElementById('main-weight-input');
-      if (!inp) return;
-      if (inp.value.length >= 8) return;
-      inp.value = (inp.value || '') + d;
-      handleMainWeightInput(inp);
-    }
-
-    function numpadBackspace() {
-      openWebNumpad();
-      const inp = document.getElementById('main-weight-input');
-      if (!inp) return;
-      inp.value = (inp.value || '').slice(0, -1);
-      handleMainWeightInput(inp);
-    }
-
-    function numpadClear() {
-      const inp = document.getElementById('main-weight-input');
-      if (!inp) return;
-      inp.value = '';
-      handleMainWeightInput(inp);
-    }
+    function toggleWebNumpad() { webNumpadVisible = !webNumpadVisible; const pad = document.getElementById('custom-numpad'); if (pad) pad.hidden = !webNumpadVisible; syncAppViewportHeight(); scrollGridToLatest(); }
+    function numpadPressDigit(d) { openWebNumpad(); const inp = document.getElementById('main-weight-input'); if (!inp || inp.value.length >= 3) return; inp.value = (inp.value || '') + d; handleMainWeightInput(inp); }
+    function numpadBackspace() { openWebNumpad(); const inp = document.getElementById('main-weight-input'); if (!inp) return; inp.value = (inp.value || '').slice(0, -1); handleMainWeightInput(inp); }
+    function numpadClear() { const inp = document.getElementById('main-weight-input'); if (!inp) return; inp.value = ''; handleMainWeightInput(inp); }
 
     function handleMainWeightInput(inputEl) {
       const trip = getTrip();
-      if (trip && trip.isSaved) {
-        trip.isSaved = false;
-        saveState();
-        renderWeighScreen();
-      }
-
+      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); }
       const val = (inputEl.value || '').replace(/\D/g, '').slice(0, 3);
       inputEl.value = val;
-
       const inputLbl = document.getElementById('ui-input-label');
       if (inputLbl) {
         if (/^\d{1,2}$/.test(val)) {
           const base = parseInt(val, 10);
-          if (val.length === 1) {
-            inputLbl.textContent = `Đang gõ "${val}" → gõ thêm 2 số nữa (VD: ${val}45 → ${val}4.5 kg)`;
-          } else {
-            const minKg = (base * 10 / 10).toFixed(1);
-            const maxKg = ((base * 10 + 9) / 10).toFixed(1);
-            inputLbl.textContent = `Đang gõ "${val}" → thêm 1 số tự lưu ${minKg}–${maxKg} kg`;
-          }
+          inputLbl.textContent = val.length === 1
+            ? `Đang gõ "${val}" → gõ thêm 2 số nữa`
+            : `Đang gõ "${val}" → thêm 1 số tự lưu ${(base).toFixed(1)}–${(base + 0.9).toFixed(1)} kg`;
         } else {
-          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg,1 số lẻ)';
+          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg, 1 số lẻ)';
         }
       }
-
       if (/^\d{3}$/.test(val)) {
         const num = parseInt(val, 10);
-        if (num > 0) {
-          const weight = Math.round((num / 10) * 10) / 10;
-          appendWeightEntry(weight);
-          inputEl.value = '';
-        }
+        if (num > 0) { appendWeightEntry(Math.round((num / 10) * 10) / 10); inputEl.value = ''; }
       }
     }
 
     function submitManualWeight() {
       const trip = getTrip();
-      if (trip && trip.isSaved) {
-        trip.isSaved = false;
-        saveState();
-        renderWeighScreen();
-      }
+      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); }
       const inp = document.getElementById('main-weight-input');
       const raw = (inp.value || '').replace(/\D/g, '').trim();
-      if (!raw) {
-        openWebNumpad();
-        return;
-      }
-
-      let weight = 0;
-      if (/^\d{3}$/.test(raw)) {
-        weight = Math.round((parseInt(raw, 10) / 10) * 10) / 10;
-      } else {
-        const parsed = parseFloat(raw);
-        if (!isNaN(parsed) && parsed > 0) {
-          weight = Math.round(parsed * 10) / 10;
-        }
-      }
-
-      if (weight <= 0 || weight > 9999.9) {
-        showToast('Số cân không hợp lệ');
-        inp.value = '';
-        openWebNumpad();
-        return;
-      }
-
-      appendWeightEntry(weight);
-      inp.value = '';
-      openWebNumpad();
+      if (!raw) { openWebNumpad(); return; }
+      const weight = /^\d{3}$/.test(raw) ? Math.round((parseInt(raw, 10) / 10) * 10) / 10 : Math.round(parseFloat(raw) * 10) / 10;
+      if (isNaN(weight) || weight <= 0 || weight > 9999.9) { showToast('Số cân không hợp lệ'); inp.value = ''; openWebNumpad(); return; }
+      appendWeightEntry(weight); inp.value = ''; openWebNumpad();
     }
 
     function appendWeightEntry(weight) {
       const trip = getTrip();
       if (!trip) return;
       trip.isSaved = false;
-
-      if (activeTab === 'tare') {
-        trip.tares.push({
-          weight: weight,
-          cages: tarePerBatch
-        });
-      } else if (activeTab === 'duck_y') {
-        trip.duckY.push({
-          weight: weight,
-          cages: duckCagesPerBatch,
-          birds: duckCagesPerBatch * duckBirdsPerCage
-        });
-      } else {
-        trip.duckD.push({
-          weight: weight,
-          cages: duckCagesPerBatch,
-          birds: duckCagesPerBatch * duckBirdsPerCage
-        });
-      }
-
-      saveState();
-      refreshBadgesAndStats();
-      renderGrid();
+      if (activeTab === 'tare') trip.tares.push({ weight, cages: tarePerBatch });
+      else if (activeTab === 'duck_y') trip.duckY.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
+      else trip.duckD.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
+      saveState(); refreshBadgesAndStats(); renderGrid();
       const inputLblAfter = document.getElementById('ui-input-label');
       if (inputLblAfter) inputLblAfter.textContent = `Đã lưu ${weight.toFixed(1)} kg • Nhập tiếp`;
       scrollGridToLatest();
@@ -2581,41 +1664,24 @@
 
     function renderWeighScreen() {
       const trip = getTrip();
-      if (!trip) {
-        goHome();
-        return;
-      }
+      if (!trip) { goHome(); return; }
       const batch = getBatchById(trip.batchId);
       const isSaved = !!trip.isSaved;
-
       document.getElementById('ui-batch-tag').textContent = batch ? batch.name : 'Nhóm cân';
       document.getElementById('ui-trip-name').textContent = trip.name;
       document.getElementById('ui-lock-icon').hidden = !isSaved;
-
       const btnSave = document.getElementById('btn-save-header');
-      if (isSaved) {
-        btnSave.className = 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black';
-        btnSave.textContent = 'ĐÃ LƯU 🔒';
-      } else {
-        btnSave.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
-        btnSave.textContent = 'LƯU';
-      }
-
-      const inputBox = document.getElementById('main-input-box');
+      btnSave.className = isSaved ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black' : 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
+      btnSave.textContent = isSaved ? 'ĐÃ LƯU 🔒' : 'LƯU';
       const inputLbl = document.getElementById('ui-input-label');
-      inputBox.className = 'flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden';
-      inputLbl.className = 'text-[9px] font-extrabold text-[#103c5c] leading-none truncate';
-      inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
-
+      inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg, 1 số lẻ)';
       const activeCls = 'py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
       const inactiveCls = 'py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
       document.getElementById('tab-tare').className = activeTab === 'tare' ? activeCls : inactiveCls;
       document.getElementById('tab-duck_y').className = activeTab === 'duck_y' ? activeCls : inactiveCls;
       document.getElementById('tab-duck_d').className = activeTab === 'duck_d' ? activeCls : inactiveCls;
-
       document.getElementById('toolbar-tare').hidden = activeTab !== 'tare';
       document.getElementById('toolbar-duck').hidden = activeTab === 'tare';
-
       document.getElementById('input-tare-per-batch').value = tarePerBatch;
       syncTareBatchButtons();
       document.getElementById('input-tare-total-cages').value = trip.tareTotalCages || 0;
@@ -2623,553 +1689,204 @@
       const wrapTotal = document.getElementById('wrap-tare-total');
       if (trip.tareEstEnabled) {
         btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-emerald-700 text-white border-emerald-700';
-        btnEst.textContent = 'Ước tính: BẬT';
-        wrapTotal.classList.remove('opacity-50');
+        btnEst.textContent = 'Ước tính: BẬT'; wrapTotal.classList.remove('opacity-50');
       } else {
         btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300';
-        btnEst.textContent = 'Ước tính: TẮT';
-        wrapTotal.classList.add('opacity-50');
+        btnEst.textContent = 'Ước tính: TẮT'; wrapTotal.classList.add('opacity-50');
       }
-
-      syncToolbarButtons();
-      syncAuto3UI();
-      refreshBadgesAndStats();
-      renderGrid();
+      syncToolbarButtons(); refreshBadgesAndStats(); renderGrid();
     }
 
     function syncToolbarButtons() {
       [1, 2, 3].forEach(n => {
         const btn = document.getElementById('btn-cages-' + n);
         if (!btn) return;
-        if (duckCagesPerBatch === n) {
-          const color = n === 1 ? 'bg-amber-600 border-amber-600' : (n === 2 ? 'bg-emerald-700 border-emerald-700' : 'bg-red-600 border-red-600');
-          btn.className = `px-1.5 py-0.5 rounded font-extrabold border text-white ${color}`;
-        } else {
-          btn.className = 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
-        }
+        const color = n === 1 ? 'bg-amber-600 border-amber-600' : (n === 2 ? 'bg-emerald-700 border-emerald-700' : 'bg-red-600 border-red-600');
+        btn.className = duckCagesPerBatch === n ? `px-1.5 py-0.5 rounded font-extrabold border text-white ${color}` : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
       });
-
       const customCageInp = document.getElementById('input-cages-per-batch');
       if (customCageInp) customCageInp.value = duckCagesPerBatch;
-
       [4, 5].forEach(c => {
         const btn = document.getElementById('btn-birds-' + c);
-        if (!btn) return;
-        btn.className = duckBirdsPerCage === c
-          ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]'
-          : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
+        if (btn) btn.className = duckBirdsPerCage === c ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]' : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
       });
-
       const customInp = document.getElementById('input-birds-per-cage');
-      if (customInp) {
-        customInp.value = duckBirdsPerCage;
-        const isCustom = duckBirdsPerCage !== 4 && duckBirdsPerCage !== 5;
-        customInp.className = isCustom
-          ? 'w-7 h-5 text-center rounded border-2 border-[#103c5c] bg-blue-50 font-black text-xs text-[#103c5c]'
-          : 'w-7 h-5 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900';
-      }
+      if (customInp) customInp.value = duckBirdsPerCage;
     }
 
     function updateToolbarNotes() {
-      const trip = getTrip();
-      if (!trip) return;
+      const trip = getTrip(); if (!trip) return;
       const st = calculateStats(trip);
       if (activeTab === 'tare') {
-        const noteEl = document.getElementById('ui-tare-note');
-        if (trip.tareEstEnabled) {
-          noteEl.textContent = `Mẫu ${st.sampleCount} mã (${st.sampleTareCages} lồng) • TB ${st.avgKgPerCage.toFixed(2)} kg/lồng × ${st.estTotalCages} lồng = ${st.totalTareKg.toFixed(1)} kg`;
-        } else {
-          noteEl.textContent = `Đã cân ${st.sampleCount} mã (${st.sampleTareCages} lồng) • Mỗi mã: ${tarePerBatch} lồng`;
-        }
+        document.getElementById('ui-tare-note').textContent = trip.tareEstEnabled
+          ? `Mẫu ${st.sampleCount} mã (${st.sampleTareCages} lồng) • TB ${st.avgKgPerCage.toFixed(2)} kg/lồng`
+          : `Đã cân ${st.sampleCount} mã (${st.sampleTareCages} lồng)`;
       } else {
-        const label = activeTab === 'duck_d' ? 'VỊT DẠT' : 'VỊT Y';
-        document.getElementById('ui-duck-note').textContent =
-          `${label}: ${duckCagesPerBatch} lồng × ${duckBirdsPerCage} con/lồng = ${duckCagesPerBatch * duckBirdsPerCage} con/lần`;
+        document.getElementById('ui-duck-note').textContent = `${duckCagesPerBatch} lồng × ${duckBirdsPerCage} con/lồng`;
       }
     }
 
     function refreshBadgesAndStats() {
-      const trip = getTrip();
-      if (!trip) return;
+      const trip = getTrip(); if (!trip) return;
       const st = calculateStats(trip);
-
       document.getElementById('badge-tare').textContent = `${st.totalTareCages}l`;
       document.getElementById('badge-duck_y').textContent = `${st.y.cages}l`;
       document.getElementById('badge-duck_d').textContent = `${st.d.cages}l`;
-
       updateToolbarNotes();
-
-      const netBox = document.getElementById('stat-net-box');
-      const netVal = document.getElementById('stat-net-val');
-      const netLbl = document.getElementById('stat-net-lbl');
-
-      const valCls = 'text-[13px] sm:text-[15px] font-black tabular-nums leading-tight tracking-tight';
-      const lblCls = 'text-[9.5px] font-extrabold leading-tight mt-0.5';
-
       if (activeTab === 'tare') {
-        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.totalTareCages}l • ${st.displayTareCodeCount}m`;
-        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
-        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.sampleCount;
-        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = trip.tareEstEnabled ? 'Mã mẫu' : 'Mã cân';
-        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgKgPerCage.toFixed(2);
-        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
-        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
-        netVal.className = `${valCls} text-emerald-800`;
-        netVal.textContent = st.totalNetKg.toFixed(1);
-        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
-        netLbl.textContent = 'kg vịt (đã trừ lồng)';
-        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
+        document.getElementById('stat-3-lbl').textContent = 'TB kg/lồng';
+        document.getElementById('stat-net-val').textContent = st.totalNetKg.toFixed(1);
         document.getElementById('stat-4-val').textContent = st.totalTareKg.toFixed(1);
-        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân lồng';
-      } else if (activeTab === 'duck_y') {
-        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
-        document.getElementById('stat-1-val').textContent = `${st.y.cages}l • ${st.y.count}m`;
-        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
-        document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
-        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
-        document.getElementById('stat-2-val').textContent = st.y.birds;
-        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
-        document.getElementById('stat-2-lbl').textContent = 'Tổng con';
-        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
-        document.getElementById('stat-3-val').textContent = st.avgY.toFixed(2);
-        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
-        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
-        netVal.className = `${valCls} text-emerald-800`;
-        netVal.textContent = st.yNetKg.toFixed(1);
-        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
-        netLbl.textContent = 'kg vịt (đã trừ lồng)';
-        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
-        document.getElementById('stat-4-val').textContent = st.y.kg.toFixed(1);
-        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
-        document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       } else {
-        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
-        document.getElementById('stat-1-val').textContent = `${st.d.cages}l • ${st.d.count}m`;
-        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
+        const g = activeTab === 'duck_y' ? st.y : st.d;
+        const avg = activeTab === 'duck_y' ? st.avgY : st.avgD;
+        const net = activeTab === 'duck_y' ? st.yNetKg : st.dNetKg;
+        document.getElementById('stat-1-val').textContent = `${g.cages}l • ${g.count}m`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
-        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
-        document.getElementById('stat-2-val').textContent = st.d.birds;
-        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
+        document.getElementById('stat-2-val').textContent = g.birds;
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
-        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
-        document.getElementById('stat-3-val').textContent = st.avgD.toFixed(2);
-        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
-        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
-        netVal.className = `${valCls} text-emerald-800`;
-        netVal.textContent = st.dNetKg.toFixed(1);
-        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
-        netLbl.textContent = 'kg vịt (đã trừ lồng)';
-        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
-        document.getElementById('stat-4-val').textContent = st.d.kg.toFixed(1);
-        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
+        document.getElementById('stat-3-val').textContent = avg.toFixed(2);
+        document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
+        document.getElementById('stat-net-val').textContent = net.toFixed(1);
+        document.getElementById('stat-4-val').textContent = g.kg.toFixed(1);
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       }
     }
 
     function renderGrid() {
-      const trip = getTrip();
-      if (!trip) return;
-      const list = activeTab === 'tare'
-        ? trip.tares
-        : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
+      const trip = getTrip(); if (!trip) return;
+      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
       const isDuck = activeTab !== 'tare';
-
       const totalCards = Math.max(5, Math.ceil((list.length + 1) / 5));
-      let html = '';
-
+      const parts = [];
       for (let cardIdx = 0; cardIdx < totalCards; cardIdx++) {
-        const start = cardIdx * 5;
-        const milestone = (cardIdx + 1) * 5;
-        let sumKg = 0;
-        let sumCages = 0;
-        let sumBirds = 0;
-        let hasData = false;
-        let hasLatestInCard = false;
-        let cellsHtml = '';
-
+        const start = cardIdx * 5, milestone = (cardIdx + 1) * 5;
+        let sumKg = 0, sumCages = 0, sumBirds = 0, hasData = false, hasLatestInCard = false;
+        const cellParts = [];
         for (let r = 0; r < 5; r++) {
-          const itemIdx = start + r;
-          const item = list[itemIdx];
+          const itemIdx = start + r, item = list[itemIdx];
           if (item) {
             hasData = true;
             const w = Number(item.weight) || 0;
             const c = w > 0 ? (Number(item.cages) || 0) : 0;
             const b = w > 0 ? (Number(item.birds) || 0) : 0;
-            sumKg += w;
-            sumCages += c;
-            sumBirds += b;
-
+            sumKg += w; sumCages += c; sumBirds += b;
             const isLatest = itemIdx === (list.length - 1);
             if (isLatest) hasLatestInCard = true;
-            const latestAttr = isLatest ? 'data-latest-entry="1"' : '';
-
-            if (w === 0) {
-              const zeroCls = isLatest ? 'bg-amber-100 rounded ring-1 ring-amber-400 text-amber-900' : 'text-amber-700/70';
-              cellsHtml += `<div ${latestAttr} class="weigh-row weigh-row-val text-right pr-1 font-bold tabular-nums ${zeroCls}">0.0</div>`;
-            } else {
-              const tag = isDuck ? `${c}L/${b}c` : `${c}l`;
-              const rowCls = isLatest ? 'bg-amber-100 rounded px-0.5 ring-1 ring-amber-400' : 'px-0.5';
-              cellsHtml += `
-                <div ${latestAttr} class="weigh-row flex items-baseline justify-between ${rowCls} tabular-nums">
-                  <span class="weigh-row-tag font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${tag}</span>
-                  <span class="weigh-row-val font-extrabold ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span>
-                </div>
-              `;
-            }
-          } else {
-            cellsHtml += `<div class="weigh-empty"></div>`;
-          }
+            if (w === 0) cellParts.push(`<div class="weigh-row weigh-row-val text-right pr-1 font-bold tabular-nums ${isLatest ? 'bg-amber-100 rounded ring-1 ring-amber-400 text-amber-900' : 'text-amber-700/70'}">0.0</div>`);
+            else cellParts.push(`<div class="weigh-row flex items-baseline justify-between ${isLatest ? 'bg-amber-100 rounded px-0.5 ring-1 ring-amber-400' : 'px-0.5'} tabular-nums"><span class="weigh-row-tag font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${isDuck ? `${c}L/${b}c` : `${c}l`}</span><span class="weigh-row-val font-extrabold ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span></div>`);
+          } else cellParts.push(`<div class="weigh-empty"></div>`);
         }
-
         sumKg = Math.round(sumKg * 10) / 10;
-        const clickHandler = hasData ? `onclick="openEditColModal(${cardIdx})"` : '';
-        const cardBorder = hasLatestInCard ? 'border-amber-500 ring-1 ring-amber-400' : 'border-slate-300';
-
-        html += `
-          <div ${clickHandler} class="weigh-card bg-white rounded-md border ${cardBorder} relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
-            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1.5 py-[1.5px] rounded-tl-[11px] rounded-br-lg leading-none tabular-nums">
-              ${milestone}
-            </span>
-            <div>${cellsHtml}</div>
+        parts.push(`
+          <div ${hasData ? `onclick="openEditColModal(${cardIdx})"` : ''} class="weigh-card bg-white rounded-md border ${hasLatestInCard ? 'border-amber-500 ring-1 ring-amber-400' : 'border-slate-300'} relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
+            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1.5 py-[1.5px] rounded-tl-[11px] rounded-br-lg leading-none tabular-nums">${milestone}</span>
+            <div>${cellParts.join('')}</div>
             <div class="weigh-sum-box border-t border-slate-300 text-right pr-0.5">
-              <div class="weigh-sum-val font-black text-red-700 tabular-nums">
-                ${sumKg > 0 ? sumKg.toFixed(1) : '0.0'}
-              </div>
-              <div class="text-[7.5px] font-bold text-slate-400 tabular-nums leading-none truncate">
-                ${isDuck
-                  ? (sumBirds > 0 ? `${sumCages}L•${sumBirds}c` : '&nbsp;')
-                  : (sumCages > 0 ? `${sumCages}l` : '&nbsp;')}
-              </div>
+              <div class="weigh-sum-val font-black text-red-700 tabular-nums">${sumKg > 0 ? sumKg.toFixed(1) : '0.0'}</div>
+              <div class="text-[7.5px] font-bold text-slate-400 tabular-nums leading-none truncate">${isDuck ? (sumBirds > 0 ? `${sumCages}L•${sumBirds}c` : '&nbsp;') : (sumCages > 0 ? `${sumCages}l` : '&nbsp;')}</div>
             </div>
-          </div>
-        `;
+          </div>`);
       }
-
-      document.getElementById('grid-cards').innerHTML = html;
+      document.getElementById('grid-cards').innerHTML = parts.join('');
       scrollGridToLatest();
     }
 
     function openEditColModal(cardIdx) {
       const trip = getTrip();
-      const list = activeTab === 'tare'
-        ? trip.tares
-        : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const start = cardIdx * 5;
-      const slice = list.slice(start, start + 5);
+      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
+      const start = cardIdx * 5, slice = list.slice(start, start + 5);
       if (slice.length === 0) return;
-
       editingCardIdx = cardIdx;
-      const modeName = activeTab === 'tare' ? 'Cân Lồng' : (activeTab === 'duck_y' ? 'Vịt Y' : 'Vịt Dạt');
-      document.getElementById('edit-col-sub').textContent = `Cây ${start + 1} - ${start + slice.length} (${modeName})`;
-
+      document.getElementById('edit-col-sub').textContent = `Cây ${start + 1} - ${start + slice.length}`;
       const headersEl = document.getElementById('edit-col-headers');
       const rowsEl = document.getElementById('edit-col-rows');
-
       if (activeTab === 'tare') {
-        headersEl.innerHTML = `
-          <span class="col-span-8">Số cân lồng (kg)</span>
-          <span class="col-span-4 text-center">Số lồng</span>
-        `;
-        rowsEl.innerHTML = slice.map((item, idx) => {
-          const w = Number(item.weight) || 0;
-          const c = Number(item.cages) || tarePerBatch;
-          return `
-            <div class="grid grid-cols-12 gap-1.5 items-center">
-              <div class="col-span-8 relative">
-                <input type="text" inputmode="decimal" data-offset="${idx}"
-                  value="${w === 0 ? '0' : w.toFixed(1)}"
-                  onfocus="this.select()"
-                  onblur="normalizeEditWeight(this)"
-                  class="edit-w w-full py-1.5 px-2 rounded-lg border border-slate-300 font-bold text-slate-900 tabular-nums">
-                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">#${start + idx + 1}</span>
-              </div>
-              <div class="col-span-4">
-                <input type="tel" inputmode="numeric" data-offset="${idx}"
-                  value="${c}"
-                  onfocus="this.select()"
-                  class="edit-c w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-slate-700 tabular-nums">
-              </div>
-            </div>
-          `;
-        }).join('');
+        headersEl.innerHTML = `<span class="col-span-8">Số cân lồng (kg)</span><span class="col-span-4 text-center">Số lồng</span>`;
+        rowsEl.innerHTML = slice.map((item, idx) => `<div class="grid grid-cols-12 gap-1.5 items-center"><div class="col-span-8 relative"><input type="text" inputmode="decimal" data-offset="${idx}" value="${(Number(item.weight) || 0) === 0 ? '0' : Number(item.weight).toFixed(1)}" onfocus="this.select()" onblur="normalizeEditWeight(this)" class="edit-w w-full py-1.5 px-2 rounded-lg border border-slate-300 font-bold text-slate-900 tabular-nums"></div><div class="col-span-4"><input type="tel" inputmode="numeric" data-offset="${idx}" value="${Number(item.cages) || tarePerBatch}" onfocus="this.select()" class="edit-c w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-slate-700 tabular-nums"></div></div>`).join('');
       } else {
-        headersEl.innerHTML = `
-          <span class="col-span-6">Số cân (kg)</span>
-          <span class="col-span-3 text-center">Lồng</span>
-          <span class="col-span-3 text-center">Số con</span>
-        `;
+        headersEl.innerHTML = `<span class="col-span-6">Số cân (kg)</span><span class="col-span-3 text-center">Lồng</span><span class="col-span-3 text-center">Số con</span>`;
         rowsEl.innerHTML = slice.map((item, idx) => {
-          const w = Number(item.weight) || 0;
           const c = Number(item.cages) || duckCagesPerBatch;
-          const b = Number(item.birds) || (c * duckBirdsPerCage);
-          return `
-            <div class="grid grid-cols-12 gap-1.5 items-center">
-              <div class="col-span-6 relative">
-                <input type="text" inputmode="decimal" data-offset="${idx}"
-                  value="${w === 0 ? '0' : w.toFixed(1)}"
-                  onfocus="this.select()"
-                  onblur="normalizeEditWeight(this)"
-                  class="edit-w w-full py-1.5 px-2 rounded-lg border border-slate-300 font-bold text-slate-900 tabular-nums">
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">#${start + idx + 1}</span>
-              </div>
-              <div class="col-span-3">
-                <input type="tel" inputmode="numeric" data-offset="${idx}" data-row="${idx}"
-                  value="${c}"
-                  onfocus="this.select()"
-                  oninput="syncEditRowBirds(this)"
-                  class="edit-c w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-slate-700 tabular-nums">
-              </div>
-              <div class="col-span-3">
-                <input type="tel" inputmode="numeric" data-offset="${idx}" data-row="${idx}"
-                  value="${b}"
-                  onfocus="this.select()"
-                  class="edit-b w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-[#103c5c] tabular-nums">
-              </div>
-            </div>
-          `;
+          return `<div class="grid grid-cols-12 gap-1.5 items-center"><div class="col-span-6 relative"><input type="text" inputmode="decimal" data-offset="${idx}" value="${(Number(item.weight) || 0) === 0 ? '0' : Number(item.weight).toFixed(1)}" onfocus="this.select()" onblur="normalizeEditWeight(this)" class="edit-w w-full py-1.5 px-2 rounded-lg border border-slate-300 font-bold text-slate-900 tabular-nums"></div><div class="col-span-3"><input type="tel" inputmode="numeric" data-offset="${idx}" data-row="${idx}" value="${c}" onfocus="this.select()" oninput="syncEditRowBirds(this)" class="edit-c w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-slate-700 tabular-nums"></div><div class="col-span-3"><input type="tel" inputmode="numeric" data-offset="${idx}" data-row="${idx}" value="${Number(item.birds) || (c * duckBirdsPerCage)}" onfocus="this.select()" class="edit-b w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-[#103c5c] tabular-nums"></div></div>`;
         }).join('');
       }
-
       openModal('modal-edit-col');
     }
 
-    function syncEditRowBirds(cageInp) {
-      const row = cageInp.getAttribute('data-row');
-      const cages = parseInt(cageInp.value, 10);
-      if (!isNaN(cages) && cages >= 1) {
-        const birdInp = document.querySelector(`.edit-b[data-row="${row}"]`);
-        if (birdInp) birdInp.value = cages * duckBirdsPerCage;
-      }
-    }
-
-    function normalizeEditWeight(inp) {
-      const raw = inp.value.replace(/,/g, '.').trim();
-      if (raw === '' || raw === '0' || raw === '0.0') {
-        inp.value = '0';
-        return;
-      }
-      if (!raw.includes('.') && /^\d{3}$/.test(raw) && state.auto3Digits) {
-        inp.value = (Math.round((parseInt(raw, 10) / 10) * 10) / 10).toFixed(1);
-        return;
-      }
-      const num = parseFloat(raw);
-      inp.value = (!isNaN(num) && num > 0) ? (Math.round(num * 10) / 10).toFixed(1) : '0';
-    }
+    function syncEditRowBirds(cageInp) { const cages = parseInt(cageInp.value, 10); if (!isNaN(cages) && cages >= 1) { const birdInp = document.querySelector(`.edit-b[data-row="${cageInp.getAttribute('data-row')}"]`); if (birdInp) birdInp.value = cages * duckBirdsPerCage; } }
+    function normalizeEditWeight(inp) { const raw = inp.value.replace(/,/g, '.').trim(); if (!raw || raw === '0' || raw === '0.0') { inp.value = '0'; return; } inp.value = /^\d{3}$/.test(raw) && !raw.includes('.') ? (Math.round((parseInt(raw, 10) / 10) * 10) / 10).toFixed(1) : (parseFloat(raw) > 0 ? (Math.round(parseFloat(raw) * 10) / 10).toFixed(1) : '0'); }
 
     function saveEditColumn() {
-      const trip = getTrip();
-      if (!trip || editingCardIdx === null) {
-        closeModal('modal-edit-col');
-        return;
-      }
+      const trip = getTrip(); if (!trip || editingCardIdx === null) { closeModal('modal-edit-col'); return; }
       trip.isSaved = false;
-      const list = activeTab === 'tare'
-        ? trip.tares
-        : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const start = editingCardIdx * 5;
-      const defCages = activeTab === 'tare' ? tarePerBatch : duckCagesPerBatch;
-
-      const wInputs = document.querySelectorAll('.edit-w');
-      const cInputs = document.querySelectorAll('.edit-c');
-      const bInputs = document.querySelectorAll('.edit-b');
-
+      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
+      const start = editingCardIdx * 5, defCages = activeTab === 'tare' ? tarePerBatch : duckCagesPerBatch;
+      const wInputs = document.querySelectorAll('.edit-w'), cInputs = document.querySelectorAll('.edit-c'), bInputs = document.querySelectorAll('.edit-b');
       wInputs.forEach((inp, idx) => {
-        const offset = parseInt(inp.getAttribute('data-offset'), 10);
-        const target = start + offset;
+        const target = start + parseInt(inp.getAttribute('data-offset'), 10);
         if (!list[target]) return;
-
         const raw = inp.value.replace(/,/g, '.').trim();
-        let w = 0;
-        if (raw !== '' && raw !== '0' && raw !== '0.0') {
-          if (!raw.includes('.') && /^\d{3}$/.test(raw) && state.auto3Digits) {
-            w = Math.round((parseInt(raw, 10) / 10) * 10) / 10;
-          } else {
-            const parsed = parseFloat(raw);
-            w = (!isNaN(parsed) && parsed > 0) ? Math.round(parsed * 10) / 10 : 0;
-          }
-        }
-
+        const w = (!raw || raw === '0' || raw === '0.0') ? 0 : (/^\d{3}$/.test(raw) && !raw.includes('.') ? Math.round((parseInt(raw, 10) / 10) * 10) / 10 : Math.max(0, Math.round((parseFloat(raw) || 0) * 10) / 10));
         const c = Math.max(1, parseInt(cInputs[idx]?.value, 10) || defCages);
-        if (activeTab === 'tare') {
-          list[target] = { weight: w, cages: c };
-        } else {
-          const b = Math.max(1, parseInt(bInputs[idx]?.value, 10) || (c * duckBirdsPerCage));
-          list[target] = { weight: w, cages: c, birds: b };
-        }
+        list[target] = activeTab === 'tare' ? { weight: w, cages: c } : { weight: w, cages: c, birds: Math.max(1, parseInt(bInputs[idx]?.value, 10) || (c * duckBirdsPerCage)) };
       });
-
-      saveState();
-      closeModal('modal-edit-col');
-      renderWeighScreen();
-      showToast('Đã lưu cây cân');
+      saveState(); closeModal('modal-edit-col'); renderWeighScreen(); showToast('Đã lưu cây cân');
     }
 
     function openSummaryModal() {
-      const trip = getTrip();
-      if (!trip) return;
+      const trip = getTrip(); if (!trip) return;
       const st = calculateStats(trip);
       document.getElementById('input-price-y').value = st.priceY > 0 ? formatMoney(st.priceY) : '';
       document.getElementById('input-price-d').value = st.priceD > 0 ? formatMoney(st.priceD) : '';
-      refreshSummaryNumbers();
-      openModal('modal-summary');
+      refreshSummaryNumbers(); openModal('modal-summary');
     }
 
     function setPaymentMode(mode) {
-      const trip = getTrip();
-      if (!trip) return;
+      const trip = getTrip(); if (!trip) return;
       const st = calculateStats(trip);
-
       trip.payMode = mode;
-      if (mode === 'split') {
-        trip.payAnchor = 'cash';
-        if (trip.payAmount >= st.totalMoney) {
-          trip.payAmount = 0;
-        }
-      }
-      saveState();
-      refreshSummaryNumbers();
-
-      if (mode === 'split') {
-        setTimeout(() => document.getElementById('input-pay-cash').focus(), 40);
-      }
+      if (mode === 'split') { trip.payAnchor = 'cash'; if (trip.payAmount >= st.totalMoney) trip.payAmount = 0; }
+      saveState(); refreshSummaryNumbers();
+      if (mode === 'split') setTimeout(() => document.getElementById('input-pay-cash').focus(), 40);
     }
 
     function handlePaymentAmountInput(field, inputEl) {
-      const trip = getTrip();
-      if (!trip) return;
-
-      const digits = inputEl.value.replace(/\D/g, '');
-      const amount = parseInt(digits, 10) || 0;
-
-      trip.payMode = 'split';
-      trip.payAnchor = field;
-      trip.payAmount = amount;
-      saveState();
-
-      inputEl.value = amount > 0 ? formatMoney(amount) : '';
-      refreshSummaryNumbers(field);
+      const trip = getTrip(); if (!trip) return;
+      const amount = parseInt(inputEl.value.replace(/\D/g, ''), 10) || 0;
+      trip.payMode = 'split'; trip.payAnchor = field; trip.payAmount = amount;
+      saveState(); inputEl.value = amount > 0 ? formatMoney(amount) : ''; refreshSummaryNumbers(field);
     }
 
     function syncPaymentUI(trip, st, activeTypingField) {
       const mode = trip.payMode || 'cash';
-      const btnCash = document.getElementById('btn-pay-cash');
-      const btnBank = document.getElementById('btn-pay-bank');
-      const btnSplit = document.getElementById('btn-pay-split');
-      const wrapCash = document.getElementById('wrap-pay-cash');
-      const wrapBank = document.getElementById('wrap-pay-bank');
-      const inpCash = document.getElementById('input-pay-cash');
-      const inpBank = document.getElementById('input-pay-bank');
-      const lblCashNote = document.getElementById('lbl-cash-note');
-      const lblBankNote = document.getElementById('lbl-bank-note');
-      const badge = document.getElementById('pay-status-badge');
+      document.getElementById('btn-pay-cash').className = mode === 'cash' ? 'py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white' : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
+      document.getElementById('btn-pay-bank').className = mode === 'bank' ? 'py-2 px-1 rounded-xl border-2 border-[#103c5c] bg-[#103c5c] text-white' : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
+      document.getElementById('btn-pay-split').className = mode === 'split' ? 'py-2 px-1 rounded-xl border-2 border-amber-500 bg-amber-400 text-slate-950' : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
+      document.getElementById('wrap-pay-cash').hidden = mode === 'bank';
+      document.getElementById('wrap-pay-bank').hidden = mode === 'cash';
+      if (activeTypingField !== 'cash') document.getElementById('input-pay-cash').value = st.cashAmount > 0 ? formatMoney(st.cashAmount) : '';
+      if (activeTypingField !== 'bank') document.getElementById('input-pay-bank').value = st.bankAmount > 0 ? formatMoney(st.bankAmount) : '';
       const warnEl = document.getElementById('pay-warning');
-
-      btnCash.className = mode === 'cash'
-        ? 'py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white'
-        : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
-
-      btnBank.className = mode === 'bank'
-        ? 'py-2 px-1 rounded-xl border-2 border-[#103c5c] bg-[#103c5c] text-white'
-        : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
-
-      btnSplit.className = mode === 'split'
-        ? 'py-2 px-1 rounded-xl border-2 border-amber-500 bg-amber-400 text-slate-950'
-        : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
-
-      if (mode === 'cash') {
-        wrapCash.hidden = false;
-        wrapBank.hidden = true;
-        badge.className = 'text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full';
-        badge.textContent = '100% Tiền mặt';
-        lblCashNote.textContent = '100% Tổng tiền';
-        if (activeTypingField !== 'cash') {
-          inpCash.value = st.cashAmount > 0 ? formatMoney(st.cashAmount) : '';
-        }
-        warnEl.hidden = true;
-      } else if (mode === 'bank') {
-        wrapCash.hidden = true;
-        wrapBank.hidden = false;
-        badge.className = 'text-[10px] font-extrabold text-[#103c5c] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full';
-        badge.textContent = '100% Chuyển khoản';
-        lblBankNote.textContent = '100% Tổng tiền';
-        if (activeTypingField !== 'bank') {
-          inpBank.value = st.bankAmount > 0 ? formatMoney(st.bankAmount) : '';
-        }
-        warnEl.hidden = true;
-      } else {
-        wrapCash.hidden = false;
-        wrapBank.hidden = false;
-        badge.className = 'text-[10px] font-extrabold text-amber-800 bg-amber-50 border border-amber-300 px-2 py-0.5 rounded-full';
-        badge.textContent = 'Tiền mặt + Chuyển khoản';
-
-        if (trip.payAnchor === 'cash') {
-          lblCashNote.textContent = 'Nhập tay';
-          lblBankNote.textContent = 'Tự tính phần còn lại';
-        } else {
-          lblCashNote.textContent = 'Tự tính phần còn lại';
-          lblBankNote.textContent = 'Nhập tay';
-        }
-
-        if (activeTypingField !== 'cash') {
-          inpCash.value = st.cashAmount > 0 ? formatMoney(st.cashAmount) : '';
-        }
-        if (activeTypingField !== 'bank') {
-          inpBank.value = st.bankAmount > 0 ? formatMoney(st.bankAmount) : '';
-        }
-
-        if (st.payOverAmount > 0) {
-          warnEl.hidden = false;
-          warnEl.textContent = `⚠️ Số tiền nhập đang lớn hơn tổng tiền xe ${formatMoney(st.payOverAmount)} đ`;
-        } else {
-          warnEl.hidden = true;
-        }
-      }
+      if (mode === 'split' && st.payOverAmount > 0) { warnEl.hidden = false; warnEl.textContent = `⚠️ Vượt tổng tiền ${formatMoney(st.payOverAmount)} đ`; }
+      else warnEl.hidden = true;
     }
 
     function refreshSummaryNumbers(activeTypingField) {
-      const trip = getTrip();
-      if (!trip) return;
+      const trip = getTrip(); if (!trip) return;
       const st = calculateStats(trip);
       const batch = getBatchById(trip.batchId);
-      const isSaved = !!trip.isSaved;
-
-      document.getElementById('sum-trip-title').textContent =
-        `${batch ? batch.name + ' • ' : ''}${trip.name}${isSaved ? ' • Đã lưu 🔒' : ''}`;
-
+      document.getElementById('sum-trip-title').textContent = `${batch ? batch.name + ' • ' : ''}${trip.name}${trip.isSaved ? ' • Đã lưu 🔒' : ''}`;
       const btnSaveSum = document.getElementById('btn-save-summary');
-      if (isSaved) {
-        btnSaveSum.className = 'py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs';
-        btnSaveSum.textContent = 'ĐÃ LƯU 🔒';
-      } else {
-        btnSaveSum.className = 'py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs';
-        btnSaveSum.textContent = 'LƯU / CHỐT SỔ';
-      }
-
-      const banner = document.getElementById('sum-cage-banner');
-      if (st.totalTareCages === 0 && st.totalDuckCages === 0) {
-        banner.className = 'p-2 rounded-xl border bg-slate-100 border-slate-300 text-slate-700 text-xs font-bold';
-        banner.textContent = 'ℹ️ Chưa có dữ liệu cân lồng và cân vịt';
-      } else if (st.totalTareCages === st.totalDuckCages) {
-        banner.className = 'p-2 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-900 text-xs font-bold';
-        banner.textContent = `✅ Đã khớp đủ ${st.totalDuckCages} lồng (Lồng ${st.totalTareCages} • Vịt Y ${st.y.cages} + Dạt ${st.d.cages})`;
-      } else if (st.isExcessCages) {
-        banner.className = 'p-2 rounded-xl border bg-amber-50 border-amber-400 text-amber-900 text-xs font-bold';
-        banner.textContent = `⚠️ Lồng ${st.totalTareCages} • Dư ${st.excessCages} lồng (đã trừ ${st.deductedTareCages} lồng theo thực tế bắt vịt)`;
-      } else if (st.totalDuckCages === 0 && st.totalTareCages > 0) {
-        banner.className = 'p-2 rounded-xl border bg-amber-50 border-amber-400 text-amber-900 text-xs font-bold';
-        banner.textContent = `⚠️ Lồng ${st.totalTareCages} (chưa nhập mã cân vịt nên chưa trừ lồng)`;
-      } else {
-        const missing = st.totalDuckCages - st.totalTareCages;
-        banner.className = 'p-2 rounded-xl border bg-amber-50 border-amber-400 text-amber-900 text-xs font-bold';
-        banner.textContent = `⚠️ Lệch lồng: Vịt ${st.totalDuckCages} (Y ${st.y.cages} + Dạt ${st.d.cages}) / Lồng ${st.totalTareCages} (Vịt dư ${missing} lồng)`;
-      }
-
+      btnSaveSum.className = trip.isSaved ? 'py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs' : 'py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs';
+      btnSaveSum.textContent = trip.isSaved ? 'ĐÃ LƯU 🔒' : 'LƯU / CHỐT SỔ';
+      document.getElementById('sum-cage-banner').textContent = `Lồng: ${st.totalTareCages} • Vịt: ${st.totalDuckCages} (Y ${st.y.cages} + Dạt ${st.d.cages})`;
       document.getElementById('sum-duck-cages').textContent = st.totalDuckCages;
       document.getElementById('sum-gross-kg').textContent = st.totalDuckGrossKg.toFixed(1);
       document.getElementById('sum-tare-cages').textContent = st.deductedTareCages;
@@ -3177,144 +1894,70 @@
       document.getElementById('sum-net-kg').textContent = st.totalNetKg.toFixed(1);
       document.getElementById('sum-total-birds').textContent = st.totalDuckBirds;
       document.getElementById('sum-total-avg').textContent = st.avgTotal.toFixed(2);
-
-      document.getElementById('sum-y-cages').textContent = st.y.cages;
-      document.getElementById('sum-y-birds').textContent = st.y.birds;
-      document.getElementById('sum-y-avg').textContent = st.avgY.toFixed(2);
-      document.getElementById('sum-y-net').textContent = st.yNetKg.toFixed(1) + ' kg';
-      document.getElementById('sum-y-money').textContent = formatMoney(st.moneyY) + ' đ';
-
-      document.getElementById('sum-d-cages').textContent = st.d.cages;
-      document.getElementById('sum-d-birds').textContent = st.d.birds;
-      document.getElementById('sum-d-avg').textContent = st.avgD.toFixed(2);
-      document.getElementById('sum-d-net').textContent = st.dNetKg.toFixed(1) + ' kg';
-      document.getElementById('sum-d-money').textContent = formatMoney(st.moneyD) + ' đ';
-
+      document.getElementById('sum-y-cages').textContent = st.y.cages; document.getElementById('sum-y-birds').textContent = st.y.birds; document.getElementById('sum-y-avg').textContent = st.avgY.toFixed(2); document.getElementById('sum-y-per-bird').textContent = formatMoney(st.avgPriceY) + ' đ/con'; document.getElementById('sum-y-net').textContent = st.yNetKg.toFixed(1) + ' kg'; document.getElementById('sum-y-money').textContent = formatMoney(st.moneyY) + ' đ';
+      document.getElementById('sum-d-cages').textContent = st.d.cages; document.getElementById('sum-d-birds').textContent = st.d.birds; document.getElementById('sum-d-avg').textContent = st.avgD.toFixed(2); document.getElementById('sum-d-per-bird').textContent = formatMoney(st.avgPriceD) + ' đ/con'; document.getElementById('sum-d-net').textContent = st.dNetKg.toFixed(1) + ' kg'; document.getElementById('sum-d-money').textContent = formatMoney(st.moneyD) + ' đ';
       document.getElementById('sum-total-money').textContent = formatMoney(st.totalMoney) + ' đ';
-
-      const parts = [];
-      if (st.priceY > 0 && st.yNetKg > 0) parts.push(`Y: ${st.yNetKg.toFixed(1)}kg × ${formatMoney(st.priceY)}`);
-      if (st.priceD > 0 && st.dNetKg > 0) parts.push(`Dạt: ${st.dNetKg.toFixed(1)}kg × ${formatMoney(st.priceD)}`);
-      document.getElementById('sum-money-formula').textContent =
-        parts.length > 0 ? parts.join(' + ') : 'Nhập đơn giá Vịt Y để tự gợi ý giá Vịt Dạt thấp hơn 3.000đ/kg';
-
+      document.getElementById('sum-per-bird-compact').textContent = `${st.totalDuckBirds}con  ${st.avgTotal.toFixed(2)}kg/con  ${formatMoney(st.avgPricePerBird)}đ/con`;
       syncPaymentUI(trip, st, activeTypingField);
       refreshBadgesAndStats();
     }
 
     function handlePriceInput(grade, inputEl) {
-      const trip = getTrip();
-      if (!trip) return;
-
+      const trip = getTrip(); if (!trip) return;
       const digits = inputEl.value.replace(/\D/g, '');
       const price = parseInt(digits, 10) || 0;
-
       if (grade === 'Y') {
         trip.priceY = price;
-        if (!trip.priceDManual) {
-          trip.priceD = price > 0 ? Math.max(0, price - 3000) : 0;
-          document.getElementById('input-price-d').value = trip.priceD > 0 ? formatMoney(trip.priceD) : '';
-        }
-      } else {
-        trip.priceD = price;
-        trip.priceDManual = digits.length > 0;
-      }
-
-      saveState();
-      inputEl.value = price > 0 ? formatMoney(price) : '';
-      refreshSummaryNumbers();
+        if (!trip.priceDManual) { trip.priceD = price > 0 ? Math.max(0, price - 3000) : 0; document.getElementById('input-price-d').value = trip.priceD > 0 ? formatMoney(trip.priceD) : ''; }
+      } else { trip.priceD = price; trip.priceDManual = digits.length > 0; }
+      saveState(); inputEl.value = price > 0 ? formatMoney(price) : ''; refreshSummaryNumbers();
     }
 
     function copySummaryText() {
-      const trip = getTrip();
-      const batch = getBatchById(trip.batchId);
-      const st = calculateStats(trip);
-
-      let payLine = '';
-      if (st.totalMoney > 0) {
-        if (trip.payMode === 'cash') {
-          payLine = `• Thanh toán: 100% Tiền mặt (${formatMoney(st.cashAmount)} VNĐ)`;
-        } else if (trip.payMode === 'bank') {
-          payLine = `• Thanh toán: 100% Chuyển khoản (${formatMoney(st.bankAmount)} VNĐ)`;
-        } else {
-          payLine = `• Thanh toán: Tiền mặt ${formatMoney(st.cashAmount)} VNĐ + Chuyển khoản ${formatMoney(st.bankAmount)} VNĐ`;
-        }
-      }
-
+      const trip = getTrip(), batch = getBatchById(trip.batchId), st = calculateStats(trip);
       const lines = [
         `BẢNG KÊ CÂN VỊT: ${batch ? batch.name + ' - ' : ''}${trip.name}`,
         `- Tổng cân vịt: ${st.totalDuckGrossKg.toFixed(1)} kg (${st.totalDuckCages} lồng)`,
-        `- Trừ tổng cân lồng: ${st.deductedTareKg.toFixed(1)} kg (${st.deductedTareCages} lồng${st.isExcessCages ? ', dư ' + st.excessCages + ' lồng' : ''})`,
-        `=> KG VỊT (ĐÃ TRỪ LỒNG): ${st.totalNetKg.toFixed(1)} kg | ${st.totalDuckBirds} con | TB ${st.avgTotal.toFixed(2)} kg/con`,
-        st.y.cages > 0 ? `• Vịt Y (đã trừ lồng): ${st.yNetKg.toFixed(1)} kg (${st.y.cages} lồng, ${st.y.birds} con, TB ${st.avgY.toFixed(2)} kg/con)${st.priceY > 0 ? ' × ' + formatMoney(st.priceY) + ' = ' + formatMoney(st.moneyY) + ' đ' : ''}` : '',
-        st.d.cages > 0 ? `• Vịt Dạt (đã trừ lồng): ${st.dNetKg.toFixed(1)} kg (${st.d.cages} lồng, ${st.d.birds} con, TB ${st.avgD.toFixed(2)} kg/con)${st.priceD > 0 ? ' × ' + formatMoney(st.priceD) + ' = ' + formatMoney(st.moneyD) + ' đ' : ''}` : '',
-        st.totalMoney > 0 ? `=> TỔNG TIỀN: ${formatMoney(st.totalMoney)} VNĐ` : '',
-        payLine
+        `- Trừ lồng: ${st.deductedTareKg.toFixed(1)} kg (${st.deductedTareCages} lồng)`,
+        `=> KG VỊT: ${st.totalNetKg.toFixed(1)} kg | ${st.totalDuckBirds} con | TB ${st.avgTotal.toFixed(2)} kg/con`,
+        st.totalMoney > 0 ? `=> TỔNG TIỀN: ${formatMoney(st.totalMoney)} VNĐ` : ''
       ].filter(Boolean).join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = lines;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Đã copy bảng kê');
-      } catch (e) {
-        showToast('Không thể copy');
-      }
-      document.body.removeChild(ta);
+      navigator.clipboard?.writeText(lines).then(() => showToast('Đã copy bảng kê')).catch(() => showToast('Không thể copy'));
     }
 
     function openRenameModal() {
-      const trip = getTrip();
-      if (!trip) return;
+      const trip = getTrip(); if (!trip) return;
       document.getElementById('input-rename').value = trip.name;
-      const sel = document.getElementById('select-trip-batch');
-      sel.innerHTML = state.batches.map(b =>
-        `<option value="${b.id}" ${b.id === trip.batchId ? 'selected' : ''}>${b.name}</option>`
-      ).join('');
+      document.getElementById('select-trip-batch').innerHTML = state.batches.map(b => `<option value="${b.id}" ${b.id === trip.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
       openModal('modal-rename');
-      setTimeout(() => document.getElementById('input-rename').focus(), 40);
     }
 
     function saveRename() {
-      const trip = getTrip();
-      const val = document.getElementById('input-rename').value.trim();
-      const newBatchId = document.getElementById('select-trip-batch').value;
-      if (trip) {
-        if (val) trip.name = val;
-        if (newBatchId) trip.batchId = newBatchId;
-        saveState();
-        renderWeighScreen();
-        showToast('Đã cập nhật xe');
-      }
+      const trip = getTrip(), val = document.getElementById('input-rename').value.trim(), newBatchId = document.getElementById('select-trip-batch').value;
+      if (trip) { if (val) trip.name = val; if (newBatchId) trip.batchId = newBatchId; saveState(); renderWeighScreen(); showToast('Đã cập nhật xe'); scheduleAutoPush(); }
       closeModal('modal-rename');
     }
 
+    loadSyncCfg();
     loadState();
     bindViewportScroll();
     initExitGuard();
     goHome();
-    pullLatestFromSheet(true);
+
+    if (syncCfg.url && syncCfg.owner) {
+      pullTripsFromSheet({ silentClose: true }).then(ok => {
+        if (!ok) openLoginModal('login');
+      });
+    } else {
+      openLoginModal('register');
+    }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        clearTimeout(sheetSyncTimer);
-        saveState(false);
-        syncNowToSheet(false);
-      } else if (document.visibilityState === 'visible') {
-        syncAppViewportHeight();
-        pullLatestFromSheet(true);
-      }
+      if (document.visibilityState === 'hidden') { saveState(); flushIndexedDbNow(); pushTripsToSheet(false); }
+      else syncAppViewportHeight();
     });
 
-    window.addEventListener('pagehide', () => {
-      clearTimeout(sheetSyncTimer);
-      saveState(false);
-      syncNowToSheet(false);
-    });
+    window.addEventListener('pagehide', () => { saveState(); flushIndexedDbNow(); pushTripsToSheet(false); });
   </script>
 </body>
 </html>
