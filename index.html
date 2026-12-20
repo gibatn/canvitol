@@ -360,9 +360,13 @@
   </div>
 
   <!-- MODAL ĐĂNG KÝ / ĐĂNG NHẬP TÊN & MẬT KHẨU SỔ CÂN -->
-  <div id="modal-welcome-name" hidden
+  <div id="modal-welcome-name" hidden onclick="if(event.target===this) closeModal('modal-welcome-name')"
     class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
+    <div class="relative bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
+      <button type="button" onclick="closeModal('modal-welcome-name')" aria-label="Đóng"
+        class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black text-sm flex items-center justify-center active:bg-slate-200">
+        ✕
+      </button>
       <div class="text-center space-y-1">
         <div class="text-3xl">👋</div>
         <h3 id="welcome-modal-title" class="text-lg font-black text-[#103c5c]">Đặt tên & mật khẩu sổ cân</h3>
@@ -762,7 +766,7 @@
         btnLog.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
         btnReg.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
         title.textContent = 'Đăng nhập sổ cân';
-        desc.textContent = 'Nhập tên sổ và mật khẩu đã tạo để tải dữ liệu từ Google Sheet.';
+        desc.textContent = 'Nhập tên sổ và mật khẩu đã tạo để tải dữ liệu.';
         submitBtn.textContent = 'Đăng nhập & Tải dữ liệu';
       }
       clearWelcomeError();
@@ -934,7 +938,7 @@
         if (data && data.ok) {
           isLoggedIn = true;
           renderSyncBadge('Đã đồng bộ');
-          if (showAlert) showToast(`Đã đẩy ${data.count || 0} xe lên Sheet`);
+          if (showAlert) showToast(`Đã lưu ${data.count || 0} xe`);
           return true;
         }
         renderSyncBadge('Lỗi đẩy');
@@ -942,7 +946,7 @@
         return false;
       } catch (e) {
         renderSyncBadge('Mất mạng');
-        if (showAlert) showToast('Không kết nối được Sheet');
+        if (showAlert) showToast('Không kết nối được máy chủ');
         return false;
       } finally {
         isSyncing = false;
@@ -981,9 +985,9 @@
         const remoteTrips = Array.isArray(data.trips) ? data.trips : [];
         if (remoteTrips.length === 0 && state.trips.length > 0) {
           isLoggedIn = true;
-          renderSyncBadge('Sheet trống (giữ máy)');
+          renderSyncBadge('Trống (giữ máy)');
           if (!silentClose) closeModal('modal-sync');
-          showToast('Sheet chưa có xe, giữ dữ liệu trên máy');
+          showToast('Chưa có xe mới, giữ dữ liệu trên máy');
           return true;
         }
 
@@ -1024,11 +1028,11 @@
         isLoggedIn = true;
         renderSyncBadge('Đã tải về');
         if (!silentClose) closeModal('modal-sync');
-        showToast(`Đã tải ${hydratedTrips.length} xe từ Sheet`);
+        showToast(`Đã tải ${hydratedTrips.length} xe`);
         return true;
       } catch (e) {
         renderSyncBadge('Mất mạng');
-        showToast('Không tải được từ Sheet');
+        showToast('Không tải được dữ liệu');
         return false;
       } finally {
         isSyncing = false;
@@ -1483,9 +1487,22 @@
       scheduleAutoPush();
     }
 
-    function guardFocus() {
+    function requireUnlockedTrip(afterUnlock) {
       const trip = getTrip();
-      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); showToast('Đã tự mở khóa để nhập tiếp'); }
+      if (!trip || !trip.isSaved) return true;
+      pendingAfterUnlock = typeof afterUnlock === 'function' ? afterUnlock : null;
+      openModal('modal-unlock');
+      return false;
+    }
+
+    function guardFocus(inputEl) {
+      const trip = getTrip();
+      if (trip && trip.isSaved) {
+        try { inputEl?.blur(); } catch (e) {}
+        pendingAfterUnlock = () => { try { inputEl?.focus(); } catch (e) {} };
+        openModal('modal-unlock');
+        return;
+      }
       setTimeout(() => { syncAppViewportHeight(); scrollGridToLatest(); }, 60);
     }
 
@@ -1591,7 +1608,7 @@
       };
     }
 
-    function switchTab(tab) { activeTab = tab; renderWeighScreen(); const trip = getTrip(); if (trip && !trip.isSaved) openWebNumpad(); }
+    function switchTab(tab) { activeTab = tab; renderWeighScreen(); }
     function setTarePerBatch(n) { tarePerBatch = n; document.getElementById('input-tare-per-batch').value = n; syncTareBatchButtons(); refreshBadgesAndStats(); }
     function updateTarePerBatch(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const n = parseInt(digits, 10); if (!isNaN(n) && n >= 1) { tarePerBatch = n; syncTareBatchButtons(); refreshBadgesAndStats(); } }
     function syncTareBatchButtons() { TARE_PRESETS.forEach(n => { const btn = document.getElementById('btn-tare-c' + n); if (btn) btn.className = tarePerBatch === n ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]' : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300'; }); }
@@ -1603,8 +1620,7 @@
     function handleCustomBirdsInput(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const val = parseInt(digits, 10); if (!isNaN(val) && val >= 1) { duckBirdsPerCage = val; syncToolbarButtons(); updateToolbarNotes(); } }
 
     function openWebNumpad() {
-      const trip = getTrip();
-      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); showToast('Đã tự mở khóa để nhập tiếp'); }
+      if (!requireUnlockedTrip(() => openWebNumpad())) return;
       webNumpadVisible = true;
       const pad = document.getElementById('custom-numpad');
       if (pad) pad.hidden = false;
@@ -1618,7 +1634,7 @@
 
     function handleMainWeightInput(inputEl) {
       const trip = getTrip();
-      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); }
+      if (trip && trip.isSaved) { inputEl.value = ''; pendingAfterUnlock = null; openModal('modal-unlock'); return; }
       const val = (inputEl.value || '').replace(/\D/g, '').slice(0, 3);
       inputEl.value = val;
       const inputLbl = document.getElementById('ui-input-label');
@@ -1639,8 +1655,7 @@
     }
 
     function submitManualWeight() {
-      const trip = getTrip();
-      if (trip && trip.isSaved) { trip.isSaved = false; saveState(); renderWeighScreen(); }
+      if (!requireUnlockedTrip(() => submitManualWeight())) return;
       const inp = document.getElementById('main-weight-input');
       const raw = (inp.value || '').replace(/\D/g, '').trim();
       if (!raw) { openWebNumpad(); return; }
@@ -1652,7 +1667,7 @@
     function appendWeightEntry(weight) {
       const trip = getTrip();
       if (!trip) return;
-      trip.isSaved = false;
+      if (trip.isSaved) { pendingAfterUnlock = () => appendWeightEntry(weight); openModal('modal-unlock'); return; }
       if (activeTab === 'tare') trip.tares.push({ weight, cages: tarePerBatch });
       else if (activeTab === 'duck_y') trip.duckY.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
       else trip.duckD.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
@@ -1825,7 +1840,7 @@
 
     function saveEditColumn() {
       const trip = getTrip(); if (!trip || editingCardIdx === null) { closeModal('modal-edit-col'); return; }
-      trip.isSaved = false;
+      if (trip.isSaved) { pendingAfterUnlock = () => saveEditColumn(); openModal('modal-unlock'); return; }
       const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
       const start = editingCardIdx * 5, defCages = activeTab === 'tare' ? tarePerBatch : duckCagesPerBatch;
       const wInputs = document.querySelectorAll('.edit-w'), cInputs = document.querySelectorAll('.edit-c'), bInputs = document.querySelectorAll('.edit-b');
@@ -1886,7 +1901,19 @@
       const btnSaveSum = document.getElementById('btn-save-summary');
       btnSaveSum.className = trip.isSaved ? 'py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs' : 'py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs';
       btnSaveSum.textContent = trip.isSaved ? 'ĐÃ LƯU 🔒' : 'LƯU / CHỐT SỔ';
-      document.getElementById('sum-cage-banner').textContent = `Lồng: ${st.totalTareCages} • Vịt: ${st.totalDuckCages} (Y ${st.y.cages} + Dạt ${st.d.cages})`;
+      const cageBannerEl = document.getElementById('sum-cage-banner');
+      const diffCages = st.totalTareCages - st.totalDuckCages;
+      let diffLabel = 'Khớp lồng';
+      let bannerCls = 'p-2 rounded-xl border text-xs font-extrabold bg-emerald-50 border-emerald-300 text-emerald-800';
+      if (diffCages > 0) {
+        diffLabel = `Dư ${diffCages} lồng`;
+        bannerCls = 'p-2 rounded-xl border text-xs font-extrabold bg-red-50 border-red-400 text-red-700';
+      } else if (diffCages < 0) {
+        diffLabel = `Thiếu ${Math.abs(diffCages)} lồng`;
+        bannerCls = 'p-2 rounded-xl border text-xs font-extrabold bg-orange-50 border-orange-400 text-orange-800';
+      }
+      cageBannerEl.className = bannerCls;
+      cageBannerEl.textContent = `Lồng: ${st.totalTareCages} • Vịt: ${st.totalDuckCages} (Y ${st.y.cages} + Dạt ${st.d.cages}) • ${diffLabel}`;
       document.getElementById('sum-duck-cages').textContent = st.totalDuckCages;
       document.getElementById('sum-gross-kg').textContent = st.totalDuckGrossKg.toFixed(1);
       document.getElementById('sum-tare-cages').textContent = st.deductedTareCages;
