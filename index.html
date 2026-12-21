@@ -122,6 +122,76 @@
       font-size: 15px;
       font-weight: 800;
     }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .blink-cursor {
+      display: inline-block;
+      width: 2.5px;
+      height: 22px;
+      background: #dc2626;
+      animation: blinkCursor 0.9s infinite;
+      vertical-align: middle;
+      border-radius: 1px;
+    }
+    .sheet-cell {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      border-right: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sheet-cell:last-child {
+      border-right: none;
+    }
+    .sheet-cell-active {
+      outline: 2px solid #dc2626;
+      outline-offset: -2px;
+      background: #fff5f5 !important;
+      z-index: 2;
+      position: relative;
+    }
+    .sheet-sum-cell {
+      min-height: 46px;
+      padding: 2px 2px 3px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      border-right: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .sheet-sum-cell:last-child {
+      border-right: none;
+    }
+    .sheet-sum-val {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: #dc2626;
+    }
+    .sheet-sum-sub {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: #64748b;
+      margin-top: 1px;
+    }
   </style>
 </head>
 <body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
@@ -168,7 +238,6 @@
           <span id="ui-owner-name-badge" class="text-xs font-black text-[#103c5c] truncate">Chưa đăng nhập</span>
           <span id="sheet-sync-status" class="text-[10px] font-semibold text-slate-400 truncate">Offline</span>
         </div>
-
       </div>
 
       <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
@@ -223,8 +292,8 @@
         </div>
       </header>
 
-      <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0 bg-slate-200/50">
-        <div id="grid-cards" class="grid grid-cols-5 gap-1.5"></div>
+      <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1.5 min-h-0 bg-slate-200/60 flex flex-col justify-start">
+        <div id="grid-cards" class="w-full"></div>
       </main>
 
       <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1 shrink-0 space-y-0.5">
@@ -336,23 +405,9 @@
             <button type="button" class="numpad-key" onclick="numpadPressDigit('7')">7</button>
             <button type="button" class="numpad-key" onclick="numpadPressDigit('8')">8</button>
             <button type="button" class="numpad-key" onclick="numpadPressDigit('9')">9</button>
-            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadClear()">C</button>
             <button type="button" class="numpad-key" onclick="numpadPressDigit('0')">0</button>
+            <button type="button" class="numpad-key numpad-key-fn" onclick="toggleWebNumpad()">Ẩn phím</button>
             <button type="button" class="numpad-key numpad-key-fn" onclick="numpadBackspace()">⌫</button>
-          </div>
-          <div class="grid grid-cols-3 gap-1 mt-1">
-            <button type="button" onclick="numpadClear()"
-              class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-extrabold text-xs active:bg-slate-200">
-              Xóa
-            </button>
-            <button type="button" onclick="toggleWebNumpad()"
-              class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 font-bold text-xs active:bg-slate-200">
-              Ẩn phím
-            </button>
-            <button type="button" onclick="submitManualWeight()"
-              class="py-1.5 rounded-lg bg-[#103c5c] text-white font-black text-xs active:bg-[#0b2c44]">
-              NHẬP NGAY
-            </button>
           </div>
         </div>
       </section>
@@ -685,6 +740,7 @@
     let welcomeAuthMode = 'register';
 
     let activeTab = 'duck_y';
+    let activeTablePage = 0;
     let tarePerBatch = 5;
     let duckCagesPerBatch = 2;
     let duckBirdsPerCage = 4;
@@ -925,23 +981,6 @@
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
-    }
-
-    function openSyncModal() {
-      document.getElementById('input-sync-url').value = syncCfg.url || '';
-      document.getElementById('input-sync-owner').value = syncCfg.owner || '';
-      document.getElementById('input-sync-pass').value = syncCfg.password || '';
-      openModal('modal-sync');
-    }
-
-    function saveSyncConfig() {
-      syncCfg.url = document.getElementById('input-sync-url').value.trim();
-      syncCfg.owner = document.getElementById('input-sync-owner').value.trim();
-      syncCfg.password = document.getElementById('input-sync-pass').value.trim();
-      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
-      renderSyncBadge();
-      closeModal('modal-sync');
-      showToast('Đã lưu cấu hình');
     }
 
     function buildSheetTripsPayload() {
@@ -1644,26 +1683,22 @@
       const excessCages = Math.max(0, totalTareCages - totalDuckCages);
 
       let deductedTareCages = 0, deductedTareKg = 0, yDeductKg = 0, dDeductKg = 0;
+      let avgY = 0, avgD = 0, avgTotal = 0;
       if (totalDuckCages > 0) {
-        if (isExcessCages) {
+        if (sampleTareCages > 0) {
           deductedTareCages = totalDuckCages;
           yDeductKg = Math.round((avgKgPerCage * y.cages) * 10) / 10;
           dDeductKg = Math.round((avgKgPerCage * d.cages) * 10) / 10;
           deductedTareKg = Math.round((yDeductKg + dDeductKg) * 10) / 10;
-        } else {
-          deductedTareCages = totalTareCages;
-          deductedTareKg = totalTareKg;
-          yDeductKg = Math.round((deductedTareKg * (y.cages / totalDuckCages)) * 10) / 10;
-          dDeductKg = Math.max(0, Math.round((deductedTareKg - yDeductKg) * 10) / 10);
         }
       }
 
       const yNetKg = Math.max(0, Math.round((y.kg - yDeductKg) * 10) / 10);
       const dNetKg = Math.max(0, Math.round((d.kg - dDeductKg) * 10) / 10);
       const totalNetKg = Math.max(0, Math.round((totalDuckGrossKg - deductedTareKg) * 10) / 10);
-      const avgTotal = totalDuckBirds > 0 ? totalNetKg / totalDuckBirds : 0;
-      const avgY = y.birds > 0 ? yNetKg / y.birds : 0;
-      const avgD = d.birds > 0 ? dNetKg / d.birds : 0;
+      avgTotal = (totalDuckBirds > 0 && sampleTareCages > 0) ? totalNetKg / totalDuckBirds : 0;
+      avgY = (y.birds > 0 && sampleTareCages > 0) ? yNetKg / y.birds : 0;
+      avgD = (d.birds > 0 && sampleTareCages > 0) ? dNetKg / d.birds : 0;
 
       const priceY = Number(trip.priceY) || 0;
       const effectivePriceD = trip.priceDManual ? Math.max(0, Number(trip.priceD) || 0) : (priceY > 0 ? Math.max(0, priceY - 3000) : Math.max(0, Number(trip.priceD) || 0));
@@ -1692,7 +1727,25 @@
       };
     }
 
-    function switchTab(tab) { activeTab = tab; renderWeighScreen(); }
+    function switchTab(tab) {
+      activeTab = tab;
+      const trip = getTrip();
+      if (trip) {
+        const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
+        activeTablePage = Math.floor(list.length / 25);
+      } else {
+        activeTablePage = 0;
+      }
+      renderWeighScreen();
+    }
+    function changeTablePage(delta) {
+      const trip = getTrip();
+      if (!trip) return;
+      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
+      const maxPage = Math.max(0, Math.floor(list.length / 25));
+      activeTablePage = Math.max(0, Math.min(maxPage, activeTablePage + delta));
+      renderGrid();
+    }
     function setTarePerBatch(n) { tarePerBatch = n; document.getElementById('input-tare-per-batch').value = n; syncTareBatchButtons(); refreshBadgesAndStats(); }
     function updateTarePerBatch(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const n = parseInt(digits, 10); if (!isNaN(n) && n >= 1) { tarePerBatch = n; syncTareBatchButtons(); refreshBadgesAndStats(); } }
     function syncTareBatchButtons() { TARE_PRESETS.forEach(n => { const btn = document.getElementById('btn-tare-c' + n); if (btn) btn.className = tarePerBatch === n ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]' : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300'; }); }
@@ -1714,7 +1767,6 @@
     function toggleWebNumpad() { webNumpadVisible = !webNumpadVisible; const pad = document.getElementById('custom-numpad'); if (pad) pad.hidden = !webNumpadVisible; syncAppViewportHeight(); scrollGridToLatest(); }
     function numpadPressDigit(d) { openWebNumpad(); const inp = document.getElementById('main-weight-input'); if (!inp || inp.value.length >= 3) return; inp.value = (inp.value || '') + d; handleMainWeightInput(inp); }
     function numpadBackspace() { openWebNumpad(); const inp = document.getElementById('main-weight-input'); if (!inp) return; inp.value = (inp.value || '').slice(0, -1); handleMainWeightInput(inp); }
-    function numpadClear() { const inp = document.getElementById('main-weight-input'); if (!inp) return; inp.value = ''; handleMainWeightInput(inp); }
 
     function handleMainWeightInput(inputEl) {
       const trip = getTrip();
@@ -1734,8 +1786,13 @@
       }
       if (/^\d{3}$/.test(val)) {
         const num = parseInt(val, 10);
-        if (num > 0) { appendWeightEntry(Math.round((num / 10) * 10) / 10); inputEl.value = ''; }
+        if (num > 0) {
+          inputEl.value = '';
+          appendWeightEntry(Math.round((num / 10) * 10) / 10);
+          return;
+        }
       }
+      renderGrid();
     }
 
     function submitManualWeight() {
@@ -1755,6 +1812,8 @@
       if (activeTab === 'tare') trip.tares.push({ weight, cages: tarePerBatch });
       else if (activeTab === 'duck_y') trip.duckY.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
       else trip.duckD.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
+      const nextList = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
+      activeTablePage = Math.floor(nextList.length / 25);
       saveState(); refreshBadgesAndStats(); renderGrid();
       const inputLblAfter = document.getElementById('ui-input-label');
       if (inputLblAfter) inputLblAfter.textContent = `Đã lưu ${weight.toFixed(1)} kg • Nhập tiếp`;
@@ -1861,40 +1920,95 @@
     function renderGrid() {
       const trip = getTrip(); if (!trip) return;
       const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const isDuck = activeTab !== 'tare';
-      const totalCards = Math.max(5, Math.ceil((list.length + 1) / 5));
-      const parts = [];
-      for (let cardIdx = 0; cardIdx < totalCards; cardIdx++) {
-        const start = cardIdx * 5, milestone = (cardIdx + 1) * 5;
-        let sumKg = 0, sumCages = 0, sumBirds = 0, hasData = false, hasLatestInCard = false;
-        const cellParts = [];
+      const maxPage = Math.max(0, Math.floor(list.length / 25));
+      if (activeTablePage > maxPage) activeTablePage = maxPage;
+      const pageStart = activeTablePage * 25;
+      const nextIdx = list.length;
+      const typingVal = (document.getElementById('main-weight-input')?.value || '').replace(/\D/g, '');
+
+      let tableSumKg = 0;
+      const colSums = [0, 0, 0, 0, 0];
+      const colCages = [0, 0, 0, 0, 0];
+      const colBirds = [0, 0, 0, 0, 0];
+      const colHasData = [false, false, false, false, false];
+      for (let c = 0; c < 5; c++) {
+        let s = 0, cg = 0, bd = 0;
         for (let r = 0; r < 5; r++) {
-          const itemIdx = start + r, item = list[itemIdx];
+          const item = list[pageStart + c * 5 + r];
           if (item) {
-            hasData = true;
-            const w = Number(item.weight) || 0;
-            const c = w > 0 ? (Number(item.cages) || 0) : 0;
-            const b = w > 0 ? (Number(item.birds) || 0) : 0;
-            sumKg += w; sumCages += c; sumBirds += b;
-            const isLatest = itemIdx === (list.length - 1);
-            if (isLatest) hasLatestInCard = true;
-            if (w === 0) cellParts.push(`<div class="weigh-row weigh-row-val text-right pr-1 font-bold tabular-nums ${isLatest ? 'bg-amber-100 rounded ring-1 ring-amber-400 text-amber-900' : 'text-amber-700/70'}">0.0</div>`);
-            else cellParts.push(`<div class="weigh-row flex items-baseline justify-between ${isLatest ? 'bg-amber-100 rounded px-0.5 ring-1 ring-amber-400' : 'px-0.5'} tabular-nums"><span class="weigh-row-tag font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${isDuck ? `${c}L/${b}c` : `${c}l`}</span><span class="weigh-row-val font-extrabold ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span></div>`);
-          } else cellParts.push(`<div class="weigh-empty"></div>`);
+            colHasData[c] = true;
+            s += Number(item.weight) || 0;
+            const itemCages = Number(item.cages) || (activeTab === 'tare' ? tarePerBatch : duckCagesPerBatch);
+            cg += itemCages;
+            if (activeTab !== 'tare') {
+              bd += Number(item.birds) || (itemCages * duckBirdsPerCage);
+            }
+          }
         }
-        sumKg = Math.round(sumKg * 10) / 10;
-        parts.push(`
-          <div ${hasData ? `onclick="openEditColModal(${cardIdx})"` : ''} class="weigh-card bg-white rounded-md border ${hasLatestInCard ? 'border-amber-500 ring-1 ring-amber-400' : 'border-slate-300'} relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
-            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1.5 py-[1.5px] rounded-tl-[11px] rounded-br-lg leading-none tabular-nums">${milestone}</span>
-            <div>${cellParts.join('')}</div>
-            <div class="weigh-sum-box border-t border-slate-300 text-right pr-0.5">
-              <div class="weigh-sum-val font-black text-red-700 tabular-nums">${sumKg > 0 ? sumKg.toFixed(1) : '0.0'}</div>
-              <div class="text-[7.5px] font-bold text-slate-400 tabular-nums leading-none truncate">${isDuck ? (sumBirds > 0 ? `${sumCages}L•${sumBirds}c` : '&nbsp;') : (sumCages > 0 ? `${sumCages}l` : '&nbsp;')}</div>
-            </div>
-          </div>`);
+        colSums[c] = Math.round(s * 10) / 10;
+        colCages[c] = cg;
+        colBirds[c] = bd;
+        tableSumKg += colSums[c];
       }
-      document.getElementById('grid-cards').innerHTML = parts.join('');
-      scrollGridToLatest();
+      tableSumKg = Math.round(tableSumKg * 10) / 10;
+
+      const rowsHtml = [];
+      for (let r = 0; r < 5; r++) {
+        const colsHtml = [];
+        for (let c = 0; c < 5; c++) {
+          const cardIdx = activeTablePage * 5 + c;
+          const itemIdx = pageStart + c * 5 + r;
+          const item = list[itemIdx];
+          const isNext = itemIdx === nextIdx;
+          if (item) {
+            const w = Number(item.weight) || 0;
+            const cls = w === 0 ? 'text-amber-700/70' : 'text-slate-900';
+            colsHtml.push(`<div onclick="openEditColModal(${cardIdx})" class="sheet-cell ${cls}">${w.toFixed(1)}</div>`);
+          } else if (isNext) {
+            const display = typingVal
+              ? `<span class="text-red-700">${typingVal}</span><span class="blink-cursor ml-0.5"></span>`
+              : `<span class="blink-cursor"></span>`;
+            colsHtml.push(`<div onclick="openWebNumpad()" class="sheet-cell sheet-cell-active">${display}</div>`);
+          } else {
+            colsHtml.push(`<div onclick="openWebNumpad()" class="sheet-cell bg-slate-50/60"></div>`);
+          }
+        }
+        rowsHtml.push(`<div class="grid grid-cols-5">${colsHtml.join('')}</div>`);
+      }
+
+      const sumCellsHtml = colSums.map((s, c) => {
+        const cardIdx = activeTablePage * 5 + c;
+        const clickAttr = colHasData[c] ? `onclick="openEditColModal(${cardIdx})"` : '';
+        const subText = activeTab === 'tare'
+          ? `${colCages[c]}L`
+          : `${colCages[c]}L.${colBirds[c]}c`;
+        return `
+          <div ${clickAttr} class="sheet-sum-cell">
+            <span class="sheet-sum-val">${s > 0 ? s.toFixed(1) : '0'}</span>
+            <span class="sheet-sum-sub">${subText}</span>
+          </div>`;
+      }).join('');
+
+      const canPrev = activeTablePage > 0;
+      const canNext = activeTablePage < maxPage;
+      const tableHtml = `
+        <div class="bg-white rounded-xl border-2 border-emerald-700 overflow-hidden shadow-sm">
+          <div class="bg-emerald-700 text-white px-2 py-1.5 flex items-center justify-between gap-2">
+            <button type="button" onclick="changeTablePage(-1)" ${canPrev ? '' : 'disabled'}
+              class="w-9 h-8 rounded-lg bg-white/20 font-bold text-base flex items-center justify-center ${canPrev ? 'active:bg-white/30' : 'opacity-35'}">‹</button>
+            <div class="flex-1 bg-white text-slate-900 rounded-lg px-3 py-1 flex items-center justify-between font-bold">
+              <span class="text-sm tracking-tight text-slate-700">BẢNG ${activeTablePage + 1}</span>
+              <span class="text-base text-red-600 tabular-nums">${tableSumKg.toFixed(1)}</span>
+            </div>
+            <button type="button" onclick="changeTablePage(1)" ${canNext ? '' : 'disabled'}
+              class="w-9 h-8 rounded-lg bg-white/20 font-bold text-base flex items-center justify-center ${canNext ? 'active:bg-white/30' : 'opacity-35'}">›</button>
+          </div>
+          <div>${rowsHtml.join('')}</div>
+          <div class="grid grid-cols-5 border-t-2 border-slate-300">${sumCellsHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('grid-cards').innerHTML = tableHtml;
     }
 
     function openEditColModal(cardIdx) {
