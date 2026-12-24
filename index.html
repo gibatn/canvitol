@@ -99,7 +99,7 @@
     }
 
     .numpad-key {
-      height: 40px;
+      height: 36px;
       border-radius: 8px;
       background: #ffffff;
       color: #0f172a;
@@ -137,7 +137,7 @@
       border-radius: 1px;
     }
     .sheet-cell {
-      height: 52px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -163,7 +163,7 @@
       position: relative;
     }
     .sheet-sum-cell {
-      min-height: 54px;
+      min-height: 46px;
       padding: 3px 2px 4px 2px;
       display: flex;
       flex-direction: column;
@@ -380,25 +380,6 @@
           </div>
         </div>
 
-        <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
-          <div class="flex-1 min-w-0 px-2 py-0.5 flex flex-col justify-center">
-            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân (3 số = kg, 1 số lẻ)</span>
-            <input id="main-weight-input" type="text" readonly
-              name="weigh_val_no_autofill"
-              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-              data-form-type="other" data-lpignore="true" data-1p-ignore="true"
-              placeholder="VD: 345 → 34.5"
-              onclick="openWebNumpad()"
-              onfocus="openWebNumpad()"
-              class="w-full min-w-0 text-xl sm:text-2xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent cursor-pointer">
-          </div>
-
-          <button type="button" onclick="submitManualWeight()"
-            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
-            NHẬP
-          </button>
-        </div>
-
         <div id="custom-numpad">
           <div class="numpad-grid">
             <button type="button" class="numpad-key" onclick="numpadPressDigit('1')">1</button>
@@ -419,7 +400,7 @@
     </div>
   </div>
 
-  <!-- MODAL THÊM XE MỚI (TÊN XE + CHỌN CỐ ĐỊNH 4c/l HOẶC 5c/l) -->
+  <!-- MODAL THÊM XE MỚI -->
   <div id="modal-new-trip" hidden onclick="if(event.target===this) closeModal('modal-new-trip')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 border-2 border-[#103c5c] space-y-3">
@@ -450,7 +431,7 @@
     </div>
   </div>
 
-  <!-- MODAL ĐẾM CON — VỊT DẠT (3 MỤC, KHÔNG GHI CHÚ) -->
+  <!-- MODAL ĐẾM CON — VỊT DẠT -->
   <div id="modal-loose" hidden onclick="if(event.target===this) closeModal('modal-loose')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl w-full max-w-sm p-4 border-2 border-amber-400 max-h-[92dvh] overflow-y-auto space-y-2.5">
@@ -532,7 +513,7 @@
     </div>
   </div>
 
-  <!-- MODAL ĐĂNG KÝ / ĐĂNG NHẬP TÊN & MẬT KHẨU SỔ CÂN -->
+  <!-- MODAL ĐĂNG KÝ / ĐĂNG NHẬP -->
   <div id="modal-welcome-name" hidden onclick="if(event.target===this) closeModal('modal-welcome-name')"
     class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
     <div class="relative bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
@@ -1873,7 +1854,6 @@
       if (trip.isSaved) pushTripsToSheet(false);
     }
 
-
     function getDuckBreakdown(trip) {
       const y = sumDuckList(trip.duckY || []);
       const d = sumDuckList(trip.duckD || []);
@@ -2015,7 +1995,6 @@
       if (!isNaN(val) && val >= 1) setDuckBirdsPerCage(val);
     }
 
-    // Modal Đếm con Vịt Dạt
     function openLooseModal() {
       const trip = getTrip(); if (!trip) return;
       const l = normalizeLoose(trip.loose);
@@ -2102,30 +2081,18 @@
     }
 
     function toggleWebNumpad() { webNumpadVisible = !webNumpadVisible; const pad = document.getElementById('custom-numpad'); if (pad) pad.hidden = !webNumpadVisible; syncAppViewportHeight(); scrollGridToLatest(); }
-    function numpadPressDigit(d) { openWebNumpad(); const inp = document.getElementById('main-weight-input'); if (!inp || inp.value.length >= 3) return; inp.value = (inp.value || '') + d; handleMainWeightInput(inp); }
-    function numpadBackspace() { openWebNumpad(); const inp = document.getElementById('main-weight-input'); if (!inp) return; inp.value = (inp.value || '').slice(0, -1); handleMainWeightInput(inp); }
+    let numpadBuffer = '';
+    function numpadPressDigit(d) { openWebNumpad(); if (numpadBuffer.length >= 3) return; numpadBuffer += d; handleMainWeightInput(); }
+    function numpadBackspace() { openWebNumpad(); numpadBuffer = numpadBuffer.slice(0, -1); handleMainWeightInput(); }
 
-    function handleMainWeightInput(inputEl) {
+    function handleMainWeightInput() {
       const trip = getTrip();
-      if (trip && trip.isSaved) { inputEl.value = ''; pendingAfterUnlock = null; openModal('modal-unlock'); return; }
-      const val = (inputEl.value || '').replace(/\D/g, '').slice(0, 3);
-      inputEl.value = val;
-      const inputLbl = document.getElementById('ui-input-label');
-      if (inputLbl) {
-        if (/^\d{1,2}$/.test(val)) {
-          const base = parseInt(val, 10);
-          inputLbl.textContent = val.length === 1
-            ? `Đang gõ "${val}" → gõ thêm 2 số nữa`
-            : `Đang gõ "${val}" → thêm 1 số tự lưu ${(base).toFixed(1)}–${(base + 0.9).toFixed(1)} kg`;
-        } else {
-          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg, 1 số lẻ)';
-        }
-      }
-      if (/^\d{3}$/.test(val)) {
+      if (trip && trip.isSaved) { numpadBuffer = ''; pendingAfterUnlock = null; openModal('modal-unlock'); return; }
+      const val = numpadBuffer.replace(/\D/g, '').slice(0, 3);
+      numpadBuffer = val; if (/^\d{3}$/.test(val)) {
         const num = parseInt(val, 10);
         if (num > 0) {
-          inputEl.value = '';
-          appendWeightEntry(Math.round((num / 10) * 10) / 10);
+          numpadBuffer = ''; appendWeightEntry(Math.round((num / 10) * 10) / 10);
           return;
         }
       }
@@ -2134,12 +2101,11 @@
 
     function submitManualWeight() {
       if (!requireUnlockedTrip(() => submitManualWeight())) return;
-      const inp = document.getElementById('main-weight-input');
-      const raw = (inp.value || '').replace(/\D/g, '').trim();
+      const raw = numpadBuffer.replace(/\D/g, '').trim();
       if (!raw) { openWebNumpad(); return; }
       const weight = /^\d{3}$/.test(raw) ? Math.round((parseInt(raw, 10) / 10) * 10) / 10 : Math.round(parseFloat(raw) * 10) / 10;
-      if (isNaN(weight) || weight <= 0 || weight > 9999.9) { showToast('Số cân không hợp lệ'); inp.value = ''; openWebNumpad(); return; }
-      appendWeightEntry(weight); inp.value = ''; openWebNumpad();
+      if (isNaN(weight) || weight <= 0 || weight > 9999.9) { showToast('Số cân không hợp lệ'); numpadBuffer = ''; openWebNumpad(); return; }
+      appendWeightEntry(weight); numpadBuffer = ''; openWebNumpad();
     }
 
     function appendWeightEntry(weight) {
@@ -2153,8 +2119,7 @@
       const nextList = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
       activeTablePage = Math.floor(nextList.length / 25);
       saveState(); refreshBadgesAndStats(); renderGrid();
-      const inputLblAfter = document.getElementById('ui-input-label');
-      if (inputLblAfter) inputLblAfter.textContent = `Đã lưu ${weight.toFixed(1)} kg • Nhập tiếp`;
+      showToast(`Đã lưu ${weight.toFixed(1)} kg`);
       scrollGridToLatest();
     }
 
@@ -2170,8 +2135,6 @@
       const btnSave = document.getElementById('btn-save-header');
       btnSave.className = isSaved ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black' : 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
       btnSave.textContent = isSaved ? 'ĐÃ LƯU 🔒' : 'LƯU';
-      const inputLbl = document.getElementById('ui-input-label');
-      inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg, 1 số lẻ)';
       const activeCls = 'py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
       const inactiveCls = 'py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
       document.getElementById('tab-tare').className = activeTab === 'tare' ? activeCls : inactiveCls;
@@ -2270,7 +2233,7 @@
       if (activeTablePage > maxPage) activeTablePage = maxPage;
       const pageStart = activeTablePage * 25;
       const nextIdx = list.length;
-      const typingVal = (document.getElementById('main-weight-input')?.value || '').replace(/\D/g, '');
+      const typingVal = numpadBuffer.replace(/\D/g, '');
 
       let tableSumKg = 0;
       const colSums = [0, 0, 0, 0, 0];
@@ -2558,3 +2521,4 @@
   </script>
 </body>
 </html>
+```[cite: 11]
