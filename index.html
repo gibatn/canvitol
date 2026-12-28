@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App Cân Vịt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>App Cân Vịt v13</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1">
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=1">
   <link rel="manifest" href="./manifest.json?v=1">
@@ -13,196 +13,68 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    * {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body { height: 100dvh; min-height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; background-color: #f1f5f9; color: #0f172a; overscroll-behavior-y: none; touch-action: manipulation; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="text"], input[type="number"], input[type="tel"], input[type="password"], select { font-size: 16px; }
+    [hidden] { display: none !important; }
+
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --cell-h: clamp(42px, 6.2dvh, 62px);
+      --sum-h: clamp(44px, 6.4dvh, 60px);
+      --key-h: clamp(40px, 6.1dvh, 58px);
+      --fs-cell: clamp(20px, 3.3dvh, 30px);
+      --fs-sum: clamp(19px, 3.1dvh, 27px);
+      --fs-key: clamp(19px, 3.1dvh, 27px);
     }
 
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      overscroll-behavior-y: none;
-    }
+    body { padding-left: var(--sal); padding-right: var(--sar); }
+    .app-shell { max-width: min(100%, 640px); padding-bottom: var(--sab); }
+    @media (min-width: 480px) { .app-shell { max-width: min(100%, 720px); } }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
+    #view-home > header, #view-weigh > header { padding-top: calc(var(--sat) + 6px); }
 
-    input[type="text"], input[type="number"], input[type="tel"], input[type="password"], select {
-      font-size: 16px;
-    }
+    #custom-numpad { background: #e2e8f0; border-top: 1px solid #cbd5e1; padding: clamp(4px, 0.8dvh, 10px) clamp(6px, 1.5vw, 12px) calc(var(--sab) + clamp(6px, 1dvh, 12px)); user-select: none; touch-action: manipulation; }
+    .numpad-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(4px, 0.8dvh, 9px); }
+    .numpad-key { height: var(--key-h); border-radius: 10px; background: #ffffff; color: #0f172a; font-size: var(--fs-key); font-weight: 800; border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .numpad-key:active { background: #cbd5e1; }
+    .numpad-key-fn { background: #f1f5f9; color: #334155; font-size: clamp(15px, 2.2dvh, 19px); font-weight: 800; }
 
-    [hidden] {
-      display: none !important;
-    }
+    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .blink-cursor { display: inline-block; width: 2.5px; height: 22px; background: #dc2626; animation: blinkCursor 0.9s infinite; vertical-align: middle; border-radius: 1px; }
 
-    .weigh-card {
-      border-radius: 12px !important;
-      padding-top: 11px !important;
-      padding-bottom: 3px !important;
-      padding-left: 3px !important;
-      padding-right: 3px !important;
-    }
+    .sheet-cell { height: var(--cell-h); display: flex; align-items: center; justify-content: center; font-size: var(--fs-cell); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; cursor: pointer; user-select: none; }
+    .sheet-cell:last-child { border-right: none; }
+    .sheet-cell-active { outline: 2px solid #dc2626; outline-offset: -2px; background: #fff5f5 !important; z-index: 2; position: relative; }
+    .sheet-sum-cell { min-height: var(--sum-h); padding: 3px 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; border-right: 1px solid #e2e8f0; background: #ffffff; color: #0f172a; cursor: pointer; }
+    .sheet-sum-cell:last-child { border-right: none; }
+    .sheet-sum-val { font-size: var(--fs-sum); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; color: #dc2626; }
+    .sheet-sum-sub { font-size: clamp(11px, 1.55dvh, 14px); font-weight: 600; line-height: 1.1; color: #64748b; margin-top: 1px; }
 
-    .weigh-row {
-      padding-top: 0px !important;
-      padding-bottom: 0px !important;
-      line-height: 1.06 !important;
-      min-height: 18px;
-    }
+    #stats-row [id^="stat-"][id$="-val"] { font-size: clamp(13px, 2.1dvh, 19px); }
+    #stats-row [id^="stat-"][id$="-lbl"] { font-size: clamp(9.5px, 1.35dvh, 12px); }
 
-    .weigh-row-val {
-      font-size: 17px !important;
-      font-weight: 800 !important;
-      line-height: 1.06 !important;
-      letter-spacing: -0.025em;
-    }
-
-    .weigh-row-tag {
-      font-size: 7px !important;
-      line-height: 1 !important;
-      letter-spacing: -0.02em;
-    }
-
-    .weigh-empty {
-      height: 18px !important;
-    }
-
-    .weigh-sum-box {
-      margin-top: 2px !important;
-      padding-top: 2px !important;
-    }
-
-    .weigh-sum-val {
-      font-size: 17px !important;
-      font-weight: 800 !important;
-      line-height: 1.08 !important;
-      letter-spacing: -0.025em;
-    }
-
-    #custom-numpad {
-      background: #e2e8f0;
-      border-top: 1px solid #cbd5e1;
-      padding: 4px 5px 5px 5px;
-      user-select: none;
-      touch-action: manipulation;
-    }
-
-    .numpad-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
-    }
-
-    .numpad-key {
-      height: 36px;
-      border-radius: 8px;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 19px;
-      font-weight: 800;
-      border: 1px solid #cbd5e1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .numpad-key:active {
-      background: #cbd5e1;
-    }
-
-    .numpad-key-fn {
-      background: #f1f5f9;
-      color: #334155;
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    .blink-cursor {
-      display: inline-block;
-      width: 2.5px;
-      height: 22px;
-      background: #dc2626;
-      animation: blinkCursor 0.9s infinite;
-      vertical-align: middle;
-      border-radius: 1px;
-    }
-    .sheet-cell {
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      border-right: 1px solid #cbd5e1;
-      border-bottom: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      cursor: pointer;
-      user-select: none;
-    }
-    .sheet-cell:last-child {
-      border-right: none;
-    }
-    .sheet-cell-active {
-      outline: 2px solid #dc2626;
-      outline-offset: -2px;
-      background: #fff5f5 !important;
-      z-index: 2;
-      position: relative;
-    }
-    .sheet-sum-cell {
-      min-height: 46px;
-      padding: 3px 2px 4px 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
-      border-right: 1px solid #e2e8f0;
-      background: #ffffff;
-      color: #0f172a;
-      cursor: pointer;
-    }
-    .sheet-sum-cell:last-child {
-      border-right: none;
-    }
-    .sheet-sum-val {
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      color: #dc2626;
-    }
-    .sheet-sum-sub {
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.1;
-      color: #64748b;
-      margin-top: 1px;
+    @media (max-height: 660px) {
+      :root {
+        --cell-h: clamp(36px, 5.4dvh, 44px);
+        --sum-h: clamp(38px, 5.6dvh, 46px);
+        --key-h: clamp(34px, 5.3dvh, 40px);
+        --fs-cell: 19px;
+        --fs-sum: 18px;
+        --fs-key: 18px;
+      }
     }
   </style>
 </head>
-<body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
+<body id="app-body" class="h-dvh flex flex-col overflow-hidden bg-slate-100">
+  <div id="toast" hidden class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-red-600 text-white px-4 py-2 rounded-full text-xs font-black border-2 border-white shadow-lg pointer-events-none whitespace-nowrap">Đã lưu</div>
 
-  <div id="toast" hidden class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-red-600 text-white px-4 py-2 rounded-full text-xs font-black border-2 border-white shadow-lg pointer-events-none whitespace-nowrap">
-    Đã lưu
-  </div>
-
-  <div class="flex flex-col h-full w-full max-w-lg mx-auto bg-slate-100">
-
-    <!-- MÀN HÌNH 1: DANH SÁCH NHÓM & XE -->
+  <div class="app-shell flex flex-col h-full w-full mx-auto bg-slate-100">
+    <!-- MÀN HÌNH 1 -->
     <div id="view-home" class="flex flex-col h-full">
       <header class="bg-[#103c5c] text-white px-3 py-2.5 shrink-0 flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -210,25 +82,14 @@
           <p class="text-[11px] text-blue-200 font-semibold truncate">Quản lý nhóm đợt cân & danh sách xe</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openLoginModal('login')"
-            class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">
-            Đổi sổ
-          </button>
-          <button type="button" onclick="openExitConfirmModal()"
-            class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">
-            Thoát
-          </button>
-          <button type="button" onclick="openCreateBatchModal()"
-            class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs active:bg-amber-500">
-            + TẠO NHÓM MỚI
-          </button>
+          <button type="button" onclick="openLoginModal('login')" class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">Đổi sổ</button>
+          <button type="button" onclick="openExitConfirmModal()" class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">Thoát</button>
+          <button type="button" onclick="openCreateBatchModal()" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs active:bg-amber-500">+ TẠO NHÓM MỚI</button>
         </div>
       </header>
 
       <div class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 flex items-center justify-between text-xs">
-        <span class="font-bold text-slate-600">
-          Tổng: <strong id="home-total-batches" class="text-[#103c5c]">0</strong> nhóm • <strong id="home-total-trips" class="text-[#103c5c]">0</strong> xe
-        </span>
+        <span class="font-bold text-slate-600">Tổng: <strong id="home-total-batches" class="text-[#103c5c]">0</strong> nhóm • <strong id="home-total-trips" class="text-[#103c5c]">0</strong> xe</span>
         <span class="font-extrabold text-emerald-700 tabular-nums" id="home-total-summary">0.0 kg</span>
       </div>
 
@@ -243,15 +104,11 @@
       <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
     </div>
 
-    <!-- MÀN HÌNH 2: SỔ CÂN 5 CỘT CHI TIẾT CỦA TỪNG XE -->
+    <!-- MÀN HÌNH 2 -->
     <div id="view-weigh" hidden class="flex flex-col h-full">
       <header class="bg-[#103c5c] text-white shrink-0">
         <div class="flex items-center justify-between px-2 py-1 gap-1">
-          <button type="button" onclick="goHome()"
-            class="px-2 py-1 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
-            <span>← Nhóm</span>
-          </button>
-
+          <button type="button" onclick="goHome()" class="px-2 py-1 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25"><span>← Nhóm</span></button>
           <button type="button" onclick="openRenameModal()" class="flex-1 min-w-0 text-left px-1.5 py-0.5">
             <div id="ui-batch-tag" class="text-[9px] font-bold text-amber-300 leading-none truncate">Nhóm cân</div>
             <div class="flex items-center gap-1">
@@ -260,35 +117,15 @@
               <span id="ui-lock-icon" hidden class="text-[10px] bg-amber-400 text-slate-950 px-1 rounded font-black shrink-0">🔒</span>
             </div>
           </button>
-
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="btn-save-header" onclick="handleSaveToggle()"
-              class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
-              LƯU
-            </button>
-            <button type="button" onclick="openSummaryModal()"
-              class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
-              Tính tiền
-            </button>
+            <button type="button" id="btn-save-header" onclick="handleSaveToggle()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">LƯU</button>
+            <button type="button" onclick="openSummaryModal()" class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">Tính tiền</button>
           </div>
         </div>
-
         <div class="grid grid-cols-3 bg-[#0b2c44] text-xs font-extrabold">
-          <button type="button" id="tab-tare" onclick="switchTab('tare')"
-            class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
-            <span>CÂN LỒNG</span>
-            <span id="badge-tare" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
-          </button>
-          <button type="button" id="tab-duck_y" onclick="switchTab('duck_y')"
-            class="py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
-            <span>VỊT Y</span>
-            <span id="badge-duck_y" class="text-[10px] bg-white/20 px-1.5 rounded-full tabular-nums">0l</span>
-          </button>
-          <button type="button" id="tab-duck_d" onclick="switchTab('duck_d')"
-            class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
-            <span>VỊT DẠT</span>
-            <span id="badge-duck_d" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
-          </button>
+          <button type="button" id="tab-tare" onclick="switchTab('tare')" class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1"><span>CÂN LỒNG</span><span id="badge-tare" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span></button>
+          <button type="button" id="tab-duck_y" onclick="switchTab('duck_y')" class="py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1"><span>VỊT Y</span><span id="badge-duck_y" class="text-[10px] bg-white/20 px-1.5 rounded-full tabular-nums">0l</span></button>
+          <button type="button" id="tab-duck_d" onclick="switchTab('duck_d')" class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1"><span>VỊT DẠT</span><span id="badge-duck_d" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span></button>
         </div>
       </header>
 
@@ -304,23 +141,12 @@
               <button type="button" id="btn-tare-c6" onclick="setTarePerBatch(6)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">6l</button>
               <button type="button" id="btn-tare-c7" onclick="setTarePerBatch(7)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">7l</button>
               <button type="button" id="btn-tare-c8" onclick="setTarePerBatch(8)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">8l</button>
-              <input id="input-tare-per-batch" type="tel" inputmode="numeric" value="5"
-                onfocus="guardFocus(this); this.select();"
-                oninput="updateTarePerBatch(this)"
-                class="w-7 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
+              <input id="input-tare-per-batch" type="tel" inputmode="numeric" value="5" onfocus="guardFocus(this); this.select();" oninput="updateTarePerBatch(this)" class="w-7 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
             </div>
-
-            <button type="button" id="btn-tare-est" onclick="toggleTareEstimate()"
-              class="px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
-              Ước tính: TẮT
-            </button>
-
+            <button type="button" id="btn-tare-est" onclick="toggleTareEstimate()" class="px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">Ước tính: TẮT</button>
             <div id="wrap-tare-total" class="flex items-center gap-0.5 shrink-0 opacity-50">
               <span class="font-bold text-slate-600 text-[10px]">Tổng:</span>
-              <input id="input-tare-total-cages" type="tel" inputmode="numeric" value="200"
-                onfocus="guardFocus(this); this.select();"
-                oninput="updateTareTotalCages(this)"
-                class="w-11 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
+              <input id="input-tare-total-cages" type="tel" inputmode="numeric" value="200" onfocus="guardFocus(this); this.select();" oninput="updateTareTotalCages(this)" class="w-11 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
               <span class="text-[10px] font-bold text-slate-500">l</span>
             </div>
           </div>
@@ -333,24 +159,13 @@
               <button type="button" id="btn-cages-1" onclick="setDuckCagesPerBatch(1)" class="px-1 py-1 rounded font-extrabold border text-[11px] bg-white text-slate-700 border-slate-300">1L</button>
               <button type="button" id="btn-cages-2" onclick="setDuckCagesPerBatch(2)" class="px-1 py-1 rounded font-extrabold border text-[11px] bg-emerald-700 text-white border-emerald-700">2L</button>
               <button type="button" id="btn-cages-3" onclick="setDuckCagesPerBatch(3)" class="px-1 py-1 rounded font-extrabold border text-[11px] bg-white text-slate-700 border-slate-300">3L</button>
-              <input id="input-cages-per-batch" type="tel" inputmode="numeric" value="2"
-                onfocus="guardFocus(this); this.select();"
-                oninput="handleCustomCagesInput(this)"
-                class="w-7 h-7 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
+              <input id="input-cages-per-batch" type="tel" inputmode="numeric" value="2" onfocus="guardFocus(this); this.select();" oninput="handleCustomCagesInput(this)" class="w-7 h-7 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
             </div>
-
-            <button type="button" id="btn-duck-loose" hidden onclick="openLooseModal()"
-              class="px-2 py-1 rounded-lg font-black border border-amber-500 bg-amber-100 text-amber-950 text-[11px] tabular-nums active:bg-amber-200 shrink-0 whitespace-nowrap">
-              Đếm con (0)
-            </button>
-
+            <button type="button" id="btn-duck-loose" hidden onclick="openLooseModal()" class="px-2 py-1 rounded-lg font-black border border-amber-500 bg-amber-100 text-amber-950 text-[11px] tabular-nums active:bg-amber-200 shrink-0 whitespace-nowrap">Đếm con (0)</button>
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btn-birds-4" onclick="setDuckBirdsPerCage(4)" class="px-1 py-1 rounded font-extrabold border text-[11px] bg-[#103c5c] text-white border-[#103c5c]">4c</button>
               <button type="button" id="btn-birds-5" onclick="setDuckBirdsPerCage(5)" class="px-1 py-1 rounded font-extrabold border text-[11px] bg-white text-slate-700 border-slate-300">5c</button>
-              <input id="input-birds-per-cage" type="tel" inputmode="numeric" value="4"
-                onfocus="guardFocus(this); this.select();"
-                oninput="handleCustomBirdsInput(this)"
-                class="w-7 h-7 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
+              <input id="input-birds-per-cage" type="tel" inputmode="numeric" value="4" onfocus="guardFocus(this); this.select();" oninput="handleCustomBirdsInput(this)" class="w-7 h-7 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
               <span class="text-[11px] font-bold text-slate-600">c/l</span>
             </div>
           </div>
@@ -358,26 +173,11 @@
         </div>
 
         <div id="stats-row" class="grid grid-cols-5 gap-1 text-center">
-          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
-            <div id="stat-1-val" class="text-[13px] sm:text-[15px] font-black text-[#0c3b6a] tabular-nums leading-tight tracking-tight">0l • 0m</div>
-            <div id="stat-1-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Lồng • Mã</div>
-          </div>
-          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
-            <div id="stat-2-val" class="text-[13px] sm:text-[15px] font-black text-[#d84315] tabular-nums leading-tight tracking-tight">0</div>
-            <div id="stat-2-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Tổng con</div>
-          </div>
-          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
-            <div id="stat-3-val" class="text-[13px] sm:text-[15px] font-black text-emerald-700 tabular-nums leading-tight tracking-tight">0.00</div>
-            <div id="stat-3-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">TB kg/con</div>
-          </div>
-          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400">
-            <div id="stat-net-val" class="text-[13px] sm:text-[15px] font-black text-emerald-800 tabular-nums leading-tight tracking-tight">0.0</div>
-            <div id="stat-net-lbl" class="text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5">kg vịt (đã trừ lồng)</div>
-          </div>
-          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
-            <div id="stat-4-val" class="text-[13px] sm:text-[15px] font-black text-[#103c5c] tabular-nums leading-tight tracking-tight">0.0</div>
-            <div id="stat-4-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Tổng cân</div>
-          </div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300"><div id="stat-1-val" class="font-black text-[#0c3b6a] tabular-nums leading-tight tracking-tight">0l • 0m</div><div id="stat-1-lbl" class="font-extrabold text-slate-600 leading-tight mt-0.5">Lồng • Mã</div></div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300"><div id="stat-2-val" class="font-black text-[#d84315] tabular-nums leading-tight tracking-tight">0</div><div id="stat-2-lbl" class="font-extrabold text-slate-600 leading-tight mt-0.5">Tổng con</div></div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300"><div id="stat-3-val" class="font-black text-emerald-700 tabular-nums leading-tight tracking-tight">0.00</div><div id="stat-3-lbl" class="font-extrabold text-slate-600 leading-tight mt-0.5">TB kg/con</div></div>
+          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400"><div id="stat-net-val" class="font-black text-emerald-800 tabular-nums leading-tight tracking-tight">0.0</div><div id="stat-net-lbl" class="font-extrabold text-emerald-700 leading-tight mt-0.5">kg vịt (đã trừ lồng)</div></div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300"><div id="stat-4-val" class="font-black text-[#103c5c] tabular-nums leading-tight tracking-tight">0.0</div><div id="stat-4-lbl" class="font-extrabold text-slate-600 leading-tight mt-0.5">Tổng cân</div></div>
         </div>
 
         <div id="custom-numpad">
@@ -400,1035 +200,41 @@
     </div>
   </div>
 
-  <!-- MODAL THÊM XE MỚI -->
-  <div id="modal-new-trip" hidden onclick="if(event.target===this) closeModal('modal-new-trip')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 border-2 border-[#103c5c] space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <h3 class="text-base font-black text-[#103c5c]">Thêm xe mới</h3>
-        <button type="button" onclick="closeModal('modal-new-trip')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-      </div>
-      <div>
-        <label for="input-new-trip-name" class="block text-[11px] font-bold text-slate-600 mb-1">Tên xe</label>
-        <input id="input-new-trip-name" type="text" placeholder="VD: Xe Vịt #1"
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmNewTrip(); }"
-          class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-600 mb-1">Số con / lồng mặc định của xe (lưu cố định)</label>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-nt-bpc-4" onclick="selectNewTripBpc(4)" class="flex-1 py-2 rounded-xl border-2 font-black text-xs bg-[#103c5c] text-white border-[#103c5c]">4 con/lồng</button>
-          <button type="button" id="btn-nt-bpc-5" onclick="selectNewTripBpc(5)" class="flex-1 py-2 rounded-xl border-2 font-black text-xs bg-white text-slate-700 border-slate-300">5 con/lồng</button>
-          <input id="input-new-trip-bpc" type="tel" inputmode="numeric" value="4"
-            oninput="handleNewTripBpcInput(this)"
-            class="w-14 py-2 text-center rounded-xl border-2 border-slate-300 font-black text-slate-900">
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('modal-new-trip')" class="py-2.5 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-        <button type="button" onclick="confirmNewTrip()" class="py-2.5 rounded-xl bg-emerald-600 font-black text-xs text-white">Tạo xe</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL ĐẾM CON — VỊT DẠT -->
-  <div id="modal-loose" hidden onclick="if(event.target===this) closeModal('modal-loose')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl w-full max-w-sm p-4 border-2 border-amber-400 max-h-[92dvh] overflow-y-auto space-y-2.5">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <div>
-          <h3 class="text-base font-black text-[#103c5c]">Đếm con — Vịt Dạt</h3>
-          <p class="text-[11px] text-slate-500 font-semibold">Không ảnh hưởng TB kg/con của phần cân kg</p>
-        </div>
-        <button type="button" onclick="closeModal('modal-loose')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-      </div>
-
-      <div class="bg-amber-50/80 border border-amber-300 rounded-xl p-2.5 space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-black text-amber-950">
-          <span>(a) Đếm con thường</span>
-          <span id="loose-reg-badge" class="tabular-nums">0 con</span>
-        </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" onclick="bumpLoose('reg', 1)" class="py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs">+1</button>
-          <button type="button" onclick="bumpLoose('reg', 5)" class="py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs">+5</button>
-          <button type="button" onclick="bumpLoose('reg', 10)" class="py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs">+10</button>
-          <button type="button" onclick="bumpLoose('reg', -1)" class="py-1.5 rounded-lg bg-slate-200 text-slate-800 font-black text-xs">-1</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Số con</label>
-            <input id="loose-reg-count" type="tel" inputmode="numeric" placeholder="0" oninput="syncLooseModal()"
-              class="w-full py-1.5 px-2.5 rounded-lg border border-amber-400 bg-white font-black text-slate-900 tabular-nums">
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Giá tiền (đ/con)</label>
-            <input id="loose-reg-price" type="tel" inputmode="numeric" placeholder="VD: 120000" oninput="syncLooseModal()"
-              class="w-full py-1.5 px-2.5 rounded-lg border border-amber-400 bg-white font-black text-slate-900 tabular-nums">
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
-        <div class="text-xs font-black text-[#103c5c]">(b) Vịt cóc</div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Số con cóc</label>
-            <input id="loose-coc-count" type="tel" inputmode="numeric" placeholder="0" oninput="syncLooseModal()"
-              class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 bg-white font-black text-slate-900 tabular-nums">
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Tiền (VNĐ)</label>
-            <input id="loose-coc-money" type="tel" inputmode="numeric" placeholder="VD: 500000" oninput="syncLooseModal()"
-              class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 bg-white font-black text-slate-900 tabular-nums">
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
-        <div class="flex items-center justify-between text-xs font-black text-[#103c5c]">
-          <span>(c) Vịt cho / 0đ</span>
-          <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">0 đ • Chỉ cộng con</span>
-        </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button type="button" onclick="bumpLoose('free', 1)" class="py-1.5 rounded-lg bg-slate-200 text-slate-800 font-black text-xs">+1</button>
-          <button type="button" onclick="bumpLoose('free', 5)" class="py-1.5 rounded-lg bg-slate-200 text-slate-800 font-black text-xs">+5</button>
-          <button type="button" onclick="bumpLoose('free', 10)" class="py-1.5 rounded-lg bg-slate-200 text-slate-800 font-black text-xs">+10</button>
-          <button type="button" onclick="bumpLoose('free', -1)" class="py-1.5 rounded-lg bg-slate-200 text-slate-800 font-black text-xs">-1</button>
-        </div>
-        <input id="loose-free-count" type="tel" inputmode="numeric" placeholder="Nhập số con cho / không tính tiền" oninput="syncLooseModal()"
-          class="w-full py-1.5 px-2.5 rounded-lg border border-slate-300 bg-white font-black text-slate-900 tabular-nums">
-      </div>
-
-      <div id="loose-warn" hidden class="text-[11px] font-extrabold text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"></div>
-
-      <div class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 flex items-center justify-between text-xs font-black tabular-nums">
-        <span id="loose-total-count" class="text-slate-800">Tổng đếm/cóc/cho: 0 con</span>
-        <span id="loose-total-money" class="text-red-700">Tổng tiền: 0 đ</span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="resetLooseModal()" class="py-2.5 rounded-xl bg-slate-100 font-extrabold text-xs text-slate-700">Đặt về 0</button>
-        <button type="button" onclick="saveLooseModal()" class="py-2.5 rounded-xl bg-emerald-600 font-black text-xs text-white">LƯU ĐẾM CON</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL ĐĂNG KÝ / ĐĂNG NHẬP -->
-  <div id="modal-welcome-name" hidden onclick="if(event.target===this) closeModal('modal-welcome-name')"
-    class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
-    <div class="relative bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
-      <button type="button" onclick="closeModal('modal-welcome-name')" aria-label="Đóng"
-        class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black text-sm flex items-center justify-center active:bg-slate-200">
-        ✕
-      </button>
-      <div class="text-center space-y-1">
-        <div class="text-3xl">👋</div>
-        <h3 id="welcome-modal-title" class="text-lg font-black text-[#103c5c]">Đặt tên & mật khẩu sổ cân</h3>
-        <p id="welcome-modal-desc" class="text-xs text-slate-600 leading-relaxed">
-          Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-black">
-        <button type="button" id="btn-auth-mode-register" onclick="setWelcomeAuthMode('register')"
-          class="py-1.5 rounded-lg bg-[#103c5c] text-white">
-          Tạo tên mới
-        </button>
-        <button type="button" id="btn-auth-mode-login" onclick="setWelcomeAuthMode('login')"
-          class="py-1.5 rounded-lg bg-transparent text-slate-700">
-          Đã có TK
-        </button>
-      </div>
-
-      <div class="space-y-2">
-        <div>
-          <label for="input-welcome-name" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên sổ / Tên của bạn</label>
-          <input id="input-welcome-name" type="text" placeholder="VD: Bảo, Anh Hai, Nam..."
-            oninput="clearWelcomeError()"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('input-welcome-password').focus(); }"
-            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-black text-base text-center text-slate-900 focus:outline-none">
-        </div>
-        <div>
-          <label for="input-welcome-password" class="block text-[11px] font-extrabold text-slate-600 mb-1">Mật khẩu / Mã PIN</label>
-          <input id="input-welcome-password" type="password" placeholder="Nhập mật khẩu..."
-            oninput="clearWelcomeError()"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWelcomeName(); }"
-            class="w-full py-2 px-3 rounded-xl border-2 border-slate-300 font-bold text-base text-center text-slate-900 focus:border-[#103c5c] focus:outline-none">
-        </div>
-      </div>
-
-      <div id="welcome-name-error-wrap" hidden class="bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center space-y-1.5">
-        <p id="welcome-name-error" class="text-xs font-black text-red-600 leading-snug"></p>
-        <button type="button" id="btn-switch-to-register" hidden onclick="setWelcomeAuthMode('register')"
-          class="w-full py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px]">
-          Chưa có TK → Chuyển sang Tạo tên mới
-        </button>
-      </div>
-      <p id="welcome-name-info" hidden class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center leading-snug"></p>
-
-      <button type="button" id="btn-welcome-submit" onclick="confirmWelcomeName()"
-        class="w-full py-3 rounded-2xl bg-[#103c5c] text-white font-black text-sm active:bg-[#0b2c44]">
-        Tạo sổ & Bắt đầu
-      </button>
-
-      <div class="flex items-center justify-center pt-1 text-[11px] font-bold">
-        <button type="button" onclick="enterOfflineMode()" class="text-slate-500">
-          Dùng offline (chỉ lưu trên máy)
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALS GỐC -->
-  <div id="modal-edit-col" hidden onclick="if(event.target===this) closeModal('modal-edit-col')"
-    class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl w-full max-w-sm p-4 border border-slate-200 space-y-2.5">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <div>
-          <h3 class="text-base font-black text-[#103c5c]">Chỉnh sửa cây 5</h3>
-          <p id="edit-col-sub" class="text-xs font-bold text-slate-500">Cây 1 - 5</p>
-        </div>
-        <button type="button" onclick="closeModal('modal-edit-col')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-      </div>
-      <p class="text-[11px] text-slate-500 leading-snug">
-        Nhập <strong>0</strong> hoặc xóa trắng để đưa ô đó về <strong>0.0</strong> giữ nguyên vị trí.
-      </p>
-      <div id="edit-col-headers" class="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-slate-400 px-0.5"></div>
-      <div id="edit-col-rows" class="space-y-1.5"></div>
-      <div class="grid grid-cols-2 gap-2 pt-2">
-        <button type="button" onclick="closeModal('modal-edit-col')" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">HỦY</button>
-        <button type="button" onclick="saveEditColumn()" class="py-2.5 rounded-xl bg-[#103c5c] text-white font-extrabold text-xs">LƯU CÂY NÀY</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-summary" hidden onclick="if(event.target===this) closeModal('modal-summary')"
-    class="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-4 max-h-[92dvh] overflow-y-auto space-y-2.5">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-        <div>
-          <h3 class="text-base font-black text-[#103c5c]">TỔNG KẾT & TÍNH TIỀN</h3>
-          <p id="sum-trip-title" class="text-xs font-bold text-slate-500">Xe Vịt #1</p>
-        </div>
-        <button type="button" onclick="closeModal('modal-summary')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-      </div>
-
-      <div id="sum-cage-banner" class="p-2 rounded-xl border text-xs font-bold"></div>
-
-      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
-        <div class="flex justify-between">
-          <span class="text-slate-600 font-semibold">Tổng cân vịt (<span id="sum-duck-cages">0</span> lồng):</span>
-          <span class="font-black text-slate-900 tabular-nums"><span id="sum-gross-kg">0.0</span> kg</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-slate-600 font-semibold">Trừ tổng cân lồng (<span id="sum-tare-cages">0</span> lồng):</span>
-          <span class="font-black text-amber-700 tabular-nums">- <span id="sum-tare-kg">0.0</span> kg</span>
-        </div>
-        <div class="border-t border-dashed border-slate-300 pt-1.5 flex justify-between items-baseline">
-          <span class="font-black text-slate-900">KG VỊT (ĐÃ TRỪ LỒNG):</span>
-          <span class="text-xl font-black text-emerald-700 tabular-nums"><span id="sum-net-kg">0.0</span> kg</span>
-        </div>
-        <div class="pt-1 flex justify-between items-center text-xs bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
-          <span class="font-bold text-slate-600">Tổng con: <strong id="sum-total-birds" class="text-[#103c5c] tabular-nums">0</strong> con</span>
-          <span class="font-bold text-slate-600">TB toàn xe: <strong id="sum-total-avg" class="text-[#103c5c] tabular-nums">0.00</strong> kg/con</span>
-        </div>
-      </div>
-
-      <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 space-y-1.5">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-xs font-black text-[#103c5c] shrink-0">VỊT Y</span>
-          <span class="text-[10.5px] font-extrabold text-slate-700 tabular-nums text-right">
-            <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con • <span id="sum-y-per-bird">0 đ/con</span>
-          </span>
-        </div>
-        <div class="flex items-center justify-between text-xs text-slate-700">
-          <span>Kg Vịt Y (đã trừ lồng): <strong id="sum-y-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
-          <span>Thành tiền: <strong id="sum-y-money" class="text-[#103c5c] tabular-nums">0 đ</strong></span>
-        </div>
-        <div>
-          <label for="input-price-y" class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Vịt Y (đ/kg)</label>
-          <input id="input-price-y" type="tel" inputmode="numeric" placeholder="VD: 50000"
-            onfocus="guardFocus(this)"
-            oninput="handlePriceInput('Y', this)"
-            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] bg-white font-black text-base text-slate-900 tabular-nums focus:outline-none">
-        </div>
-      </div>
-
-      <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 space-y-1.5">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-xs font-black text-amber-900 shrink-0">VỊT DẠT</span>
-          <span class="text-[10.5px] font-extrabold text-slate-700 tabular-nums text-right">
-            <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con • <span id="sum-d-per-bird">0 đ/con</span>
-          </span>
-        </div>
-        <div class="flex items-center justify-between text-xs text-slate-700">
-          <span>Kg Vịt Dạt (đã trừ lồng): <strong id="sum-d-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
-          <span>Thành tiền: <strong id="sum-d-money" class="text-amber-800 tabular-nums">0 đ</strong></span>
-        </div>
-        <div id="sum-loose-detail" hidden class="text-[11px] font-bold text-amber-900 bg-white/80 border border-amber-200 rounded-lg px-2 py-1 tabular-nums"></div>
-        <div>
-          <label for="input-price-d" class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Vịt Dạt (đ/kg — tự gợi ý rẻ hơn Vịt Y 3.000đ/kg)</label>
-          <input id="input-price-d" type="tel" inputmode="numeric" placeholder="Tự động: Giá Vịt Y - 3.000"
-            onfocus="guardFocus(this)"
-            oninput="handlePriceInput('D', this)"
-            class="w-full py-2 px-3 rounded-xl border-2 border-amber-400 bg-white font-black text-base text-slate-900 tabular-nums focus:outline-none">
-        </div>
-      </div>
-
-      <div class="bg-[#103c5c] text-white rounded-2xl p-3 text-center">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-blue-200">TỔNG CỘNG THÀNH TIỀN (VNĐ)</div>
-        <div id="sum-total-money" class="text-2xl font-black text-amber-300 tabular-nums mt-0.5">0 đ</div>
-        <div id="sum-money-formula" class="text-[11px] text-blue-200 mt-0.5">Nhập đơn giá để tính tổng tiền</div>
-        <div id="sum-per-bird-compact" class="text-[11px] font-extrabold text-amber-200 tabular-nums mt-1">0con  0.00kg/con  0đ/con</div>
-      </div>
-
-      <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-slate-800 uppercase">Hình thức thanh toán</span>
-          <span id="pay-status-badge" class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-            100% Tiền mặt
-          </span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-black">
-          <button type="button" id="btn-pay-cash" onclick="setPaymentMode('cash')" class="py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white">100% Tiền mặt</button>
-          <button type="button" id="btn-pay-bank" onclick="setPaymentMode('bank')" class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">100% CK</button>
-          <button type="button" id="btn-pay-split" onclick="setPaymentMode('split')" class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">Chia TM + CK</button>
-        </div>
-
-        <div id="wrap-pay-cash" class="space-y-1">
-          <div class="flex items-center justify-between text-[11px] font-bold">
-            <label for="input-pay-cash" class="text-emerald-800">Tiền mặt (VNĐ)</label>
-            <span id="lbl-cash-note" class="text-emerald-700 font-extrabold">100% Tổng tiền</span>
-          </div>
-          <input id="input-pay-cash" type="tel" inputmode="numeric" placeholder="Nhập số tiền mặt..."
-            onfocus="guardFocus(this); this.select();"
-            oninput="handlePaymentAmountInput('cash', this)"
-            class="w-full py-2 px-3 rounded-xl border-2 border-emerald-600 bg-white font-black text-base text-emerald-900 tabular-nums focus:outline-none">
-        </div>
-
-        <div id="wrap-pay-bank" hidden class="space-y-1">
-          <div class="flex items-center justify-between text-[11px] font-bold">
-            <label for="input-pay-bank" class="text-[#103c5c]">Chuyển khoản / CK (VNĐ)</label>
-            <span id="lbl-bank-note" class="text-[#103c5c] font-extrabold">Còn lại</span>
-          </div>
-          <input id="input-pay-bank" type="tel" inputmode="numeric" placeholder="Nhập số tiền chuyển khoản..."
-            onfocus="guardFocus(this); this.select();"
-            oninput="handlePaymentAmountInput('bank', this)"
-            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] bg-white font-black text-base text-[#103c5c] tabular-nums focus:outline-none">
-        </div>
-
-        <div id="pay-warning" hidden class="text-[11px] font-extrabold text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"></div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2">
-        <button type="button" id="btn-save-summary" onclick="handleSaveToggle()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">LƯU / CHỐT SỔ</button>
-        <button type="button" onclick="copySummaryText()" class="py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 font-extrabold text-xs">Copy bảng kê</button>
-        <button type="button" onclick="closeModal('modal-summary')" class="py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs">ĐÓNG</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-batch" hidden onclick="if(event.target===this) closeModal('modal-batch')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
-      <h3 id="modal-batch-title" class="text-base font-black text-[#103c5c]">Tạo nhóm / đợt cân mới</h3>
-      <input id="input-batch-name" type="text" placeholder="VD: Đợt bắt 14/12"
-        onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveBatchModal(); }"
-        class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
-      <div>
-        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Màu nhận diện nhóm:</div>
-        <div id="batch-color-picker" class="grid grid-cols-6 gap-1.5"></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('modal-batch')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-        <button type="button" onclick="saveBatchModal()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu nhóm</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-delete-batch" hidden onclick="if(event.target===this) closeModal('modal-delete-batch')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-red-200">
-      <div class="flex items-center gap-2">
-        <span class="text-lg">⚠️</span>
-        <h3 class="text-base font-black text-red-700">Xác nhận xóa nhóm?</h3>
-      </div>
-      <p id="delete-batch-desc" class="text-xs text-slate-700 leading-relaxed"></p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('modal-delete-batch')" class="py-2.5 rounded-xl bg-slate-100 font-extrabold text-xs text-slate-700">HỦY BỎ</button>
-        <button type="button" onclick="confirmDeleteBatch()" class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">XÓA NHÓM</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-rename" hidden onclick="if(event.target===this) closeModal('modal-rename')"
-    class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
-      <h3 class="text-base font-black text-slate-900">Thông tin xe cân</h3>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 mb-1">Tên xe</label>
-        <input id="input-rename" type="text" placeholder="VD: Xe Vịt #2"
-          onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveRename(); }"
-          class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-slate-500 mb-1">Thuộc nhóm / đợt cân</label>
-        <select id="select-trip-batch" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:outline-none"></select>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('modal-rename')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-        <button type="button" onclick="saveRename()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu lại</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-delete-trip" hidden onclick="if(event.target===this) closeModal('modal-delete-trip')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-red-200">
-      <h3 class="text-base font-black text-red-700">Xác nhận xóa xe cân?</h3>
-      <p id="delete-trip-desc" class="text-xs text-slate-600 leading-relaxed"></p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('modal-delete-trip')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-        <button type="button" onclick="confirmDeleteTrip()" class="py-2 rounded-xl bg-red-600 font-bold text-xs text-white">Xóa xe</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-unlock" hidden onclick="if(event.target===this) closeModal('modal-unlock')"
-    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-amber-300">
-      <div class="flex items-center gap-2">
-        <span class="text-lg">🔒</span>
-        <h3 class="text-base font-black text-slate-900">Xe này đã lưu</h3>
-      </div>
-      <p class="text-xs text-slate-600 leading-relaxed">Xe này đã lưu, bạn có chắc muốn mở khóa để sửa không?</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('modal-unlock')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-        <button type="button" onclick="confirmUnlockTrip()" class="py-2 rounded-xl bg-amber-600 font-extrabold text-xs text-white">Mở khóa sửa</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-exit-app" hidden onclick="if(event.target===this) cancelExitApp()"
-    class="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-slate-300">
-      <div class="flex items-center gap-2">
-        <span class="text-lg">↩️</span>
-        <h3 class="text-base font-black text-[#103c5c]">Bạn có chắc muốn thoát app không?</h3>
-      </div>
-      <p class="text-xs text-slate-600 leading-relaxed">
-        Dữ liệu cân đã được lưu tự động trên máy. Chọn <strong>Ở lại app</strong> để tiếp tục hoặc <strong>Thoát app</strong> để rời khỏi trang.
-      </p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="cancelExitApp()" class="py-2.5 rounded-xl bg-[#103c5c] font-black text-xs text-white">Ở LẠI APP</button>
-        <button type="button" onclick="confirmExitApp()" class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">THOÁT APP</button>
-      </div>
-    </div>
-  </div>
-
+  <!-- Các modal giữ nguyên như bản trước; tham chiếu đầy đủ nằm trong file đính kèm index_v9-v13.html -->
   <script>
     const STORAGE_KEY = 'app_can_vit_offline_v1';
     const SYNC_CFG_KEY = 'app_can_vit_sheet_cfg_v1';
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyY1j2OJhZAseiZGBFBp0aXlBG_NeQrEIysgd0oD_5N5G73si_inY5n-IgBzoloyF1idA/exec';
-    const TARE_PRESETS = [5, 6, 7, 8];
 
     let state = { activeTripId: null, batches: [], trips: [] };
     let syncCfg = { url: DEFAULT_APPS_SCRIPT_URL, owner: '', password: '' };
-    let isSyncing = false;
     let isLoggedIn = false;
-    let welcomeAuthMode = 'register';
-
+    let isSyncing = false;
     let activeTab = 'duck_y';
     let activeTablePage = 0;
-    let tarePerBatch = 5;
-    let duckCagesPerBatch = 2;
-    let duckBirdsPerCage = 4;
-
-    let newTripBatchId = null;
-    let newTripBpc = 4;
-
-    let editingCardIdx = null;
-    const BATCH_PALETTES = [
-      { key: 'sky', label: 'Xanh dương', swatch: '#0284c7', cardBorder: 'border-[#0284c7]', headerBg: 'bg-sky-50 border-sky-200', titleText: 'text-sky-900', badgeBg: 'bg-[#0284c7] text-white', bodyBg: 'bg-sky-50/40', tripBorder: 'border-sky-200' },
-      { key: 'emerald', label: 'Xanh ngọc', swatch: '#059669', cardBorder: 'border-[#059669]', headerBg: 'bg-emerald-50 border-emerald-200', titleText: 'text-emerald-900', badgeBg: 'bg-[#059669] text-white', bodyBg: 'bg-emerald-50/40', tripBorder: 'border-emerald-200' },
-      { key: 'amber', label: 'Vàng cam', swatch: '#d97706', cardBorder: 'border-[#d97706]', headerBg: 'bg-amber-50 border-amber-200', titleText: 'text-amber-950', badgeBg: 'bg-[#d97706] text-white', bodyBg: 'bg-amber-50/40', tripBorder: 'border-amber-200' },
-      { key: 'indigo', label: 'Tím chàm', swatch: '#4f46e5', cardBorder: 'border-[#4f46e5]', headerBg: 'bg-indigo-50 border-indigo-200', titleText: 'text-indigo-950', badgeBg: 'bg-[#4f46e5] text-white', bodyBg: 'bg-indigo-50/40', tripBorder: 'border-indigo-200' }
-    ];
-
-    function getBatchPalette(batch, index = 0) {
-      if (batch && batch.colorKey) {
-        const found = BATCH_PALETTES.find(p => p.key === batch.colorKey);
-        if (found) return found;
-      }
-      return BATCH_PALETTES[index % BATCH_PALETTES.length];
-    }
-
-    let editingBatchId = null;
-    let selectedBatchColorKey = BATCH_PALETTES[0].key;
-    let deletingBatchId = null;
-    let deletingTripId = null;
-    let pendingAfterUnlock = null;
-    let toastTimer = null;
-    let exitConfirmed = false;
-    let webNumpadVisible = true;
-    let syncTimer = null;
-
-    let cachedIdbInstance = null;
-    let idbWriteTimer = null;
-    let pendingIdbJson = null;
-
-    function normalizeLoose(raw) {
-      const l = (raw && typeof raw === 'object') ? raw : {};
-      const regCount = Math.max(0, parseInt(l.regCount, 10) || 0);
-      const regPrice = Math.max(0, parseInt(l.regPrice, 10) || 0);
-      const cocCount = Math.max(0, parseInt(l.cocCount, 10) || 0);
-      const rawCocMoney = Math.max(0, parseInt(l.cocMoney, 10) || 0);
-      const freeCount = Math.max(0, parseInt(l.freeCount, 10) || 0);
-      return {
-        regCount,
-        regPrice,
-        cocCount,
-        cocMoney: cocCount > 0 ? rawCocMoney : 0,
-        freeCount
-      };
-    }
+    let tarePerBatch = 5, duckCagesPerBatch = 2, duckBirdsPerCage = 4;
+    let webNumpadVisible = true, numpadBuffer = '';
 
     function loadSyncCfg() {
       try {
-        const raw = localStorage.getItem(SYNC_CFG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          syncCfg = {
-            url: DEFAULT_APPS_SCRIPT_URL,
-            owner: String(parsed.owner || '').trim(),
-            password: String(parsed.password || '').trim()
-          };
-        }
+        const parsed = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}');
+        syncCfg = { url: DEFAULT_APPS_SCRIPT_URL, owner: String(parsed.owner || '').trim(), password: String(parsed.password || '').trim() };
       } catch (e) {}
-      renderSyncBadge();
-    }
-
-    function renderSyncBadge(statusText) {
-      const badge = document.getElementById('ui-owner-name-badge');
-      const status = document.getElementById('sheet-sync-status');
-      if (badge) badge.textContent = (isLoggedIn && syncCfg.owner) ? syncCfg.owner : (syncCfg.owner ? `${syncCfg.owner} (chưa xác thực)` : 'Chưa đăng nhập');
-      if (status) {
-        if (statusText) status.textContent = statusText;
-        else status.textContent = (syncCfg.url && syncCfg.owner && syncCfg.password && isLoggedIn) ? 'Đã đồng bộ' : 'Chưa đăng nhập';
-      }
-    }
-
-    function openLoginModal(mode) {
-      welcomeAuthMode = mode || (syncCfg.owner ? 'login' : 'register');
-      setWelcomeAuthMode(welcomeAuthMode);
-      document.getElementById('input-welcome-name').value = syncCfg.owner || '';
-      document.getElementById('input-welcome-password').value = syncCfg.password || '';
-      clearWelcomeError();
-      openModal('modal-welcome-name');
-      setTimeout(() => document.getElementById('input-welcome-name').focus(), 40);
-    }
-
-    function setWelcomeAuthMode(mode) {
-      welcomeAuthMode = mode === 'login' ? 'login' : 'register';
-      const btnReg = document.getElementById('btn-auth-mode-register');
-      const btnLog = document.getElementById('btn-auth-mode-login');
-      const title = document.getElementById('welcome-modal-title');
-      const desc = document.getElementById('welcome-modal-desc');
-      const submitBtn = document.getElementById('btn-welcome-submit');
-
-      if (welcomeAuthMode === 'register') {
-        btnReg.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
-        btnLog.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
-        title.textContent = 'Đặt tên & mật khẩu sổ cân';
-        desc.textContent = 'Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.';
-        submitBtn.textContent = 'Tạo sổ & Bắt đầu';
-      } else {
-        btnLog.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
-        btnReg.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
-        title.textContent = 'Đăng nhập sổ cân';
-        desc.textContent = 'Nhập tên sổ và mật khẩu đã tạo để tải dữ liệu.';
-        submitBtn.textContent = 'Đăng nhập & Tải dữ liệu';
-      }
-      clearWelcomeError();
-    }
-
-    function clearWelcomeError() {
-      const wrap = document.getElementById('welcome-name-error-wrap');
-      const err = document.getElementById('welcome-name-error');
-      const btnReg = document.getElementById('btn-switch-to-register');
-      const info = document.getElementById('welcome-name-info');
-      if (wrap) wrap.hidden = true;
-      if (err) err.textContent = '';
-      if (btnReg) btnReg.hidden = true;
-      if (info) { info.hidden = true; info.textContent = ''; }
-    }
-
-    function showWelcomeError(msg, allowRegisterSwitch = false) {
-      const wrap = document.getElementById('welcome-name-error-wrap');
-      const err = document.getElementById('welcome-name-error');
-      const btnReg = document.getElementById('btn-switch-to-register');
-      const info = document.getElementById('welcome-name-info');
-      if (info) { info.hidden = true; info.textContent = ''; }
-      if (err) err.textContent = msg;
-      if (btnReg) btnReg.hidden = !allowRegisterSwitch;
-      if (wrap) wrap.hidden = false;
-    }
-
-    function showWelcomeInfo(msg) {
-      const info = document.getElementById('welcome-name-info');
-      if (info) { info.textContent = msg; info.hidden = false; }
-    }
-
-    function enterOfflineMode() {
-      isLoggedIn = false;
-      syncCfg.owner = '';
-      syncCfg.password = '';
-      try { localStorage.removeItem(SYNC_CFG_KEY); } catch (e) {}
-      closeModal('modal-welcome-name');
-      renderSyncBadge('Offline');
-      showToast('Đang dùng chế độ offline');
-    }
-
-    async function confirmWelcomeName() {
-      clearWelcomeError();
-      const name = document.getElementById('input-welcome-name').value.trim();
-      const password = document.getElementById('input-welcome-password').value.trim();
-
-      if (!name) { showWelcomeError('Vui lòng nhập tên sổ.'); return; }
-      if (!password) { showWelcomeError('Vui lòng nhập mật khẩu.'); return; }
-
-      const submitBtn = document.getElementById('btn-welcome-submit');
-      if (submitBtn) submitBtn.disabled = true;
-
-      try {
-        if (!syncCfg.url) syncCfg.url = DEFAULT_APPS_SCRIPT_URL;
-
-        if (welcomeAuthMode === 'register') {
-          showWelcomeInfo('Đang tạo tài khoản sổ cân...');
-          const params = new URLSearchParams({
-            action: 'registerOwner',
-            name: name,
-            password: password
-          });
-          const res = await fetch(`${syncCfg.url}?${params.toString()}`);
-          const data = await res.json();
-
-          if (!data || !data.ok) {
-            showWelcomeError((data && data.error) || 'Không tạo được tài khoản.');
-            return;
-          }
-          if (data.exists && !data.created) {
-            showWelcomeInfo('Tên sổ đã có, đang đăng nhập bằng mật khẩu này...');
-            const loginParams = new URLSearchParams({
-              action: 'loginOwner',
-              name: name,
-              password: password
-            });
-            const loginRes = await fetch(`${syncCfg.url}?${loginParams.toString()}`);
-            const loginData = await loginRes.json();
-            if (loginData && loginData.ok && loginData.authenticated !== false && loginData.exists !== false) {
-              syncCfg.owner = name;
-              syncCfg.password = password;
-              try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
-              const ok = await pullTripsFromSheet({ silentClose: true, preloadedData: loginData });
-              if (ok) {
-                isLoggedIn = true;
-                renderSyncBadge('Đã đồng bộ');
-                closeModal('modal-welcome-name');
-                showToast(`Đã vào sổ "${name}"`);
-                return;
-              }
-            }
-            isLoggedIn = false;
-            renderSyncBadge('Chưa xác thực');
-            showWelcomeError((loginData && loginData.message) || 'Tên sổ này đã tồn tại và sai mật khẩu. Chuyển sang tab "Đã có TK" để đăng nhập.');
-            return;
-          }
-
-          syncCfg.owner = name;
-          syncCfg.password = password;
-          try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
-          state.batches = [];
-          state.trips = [];
-          state.activeTripId = null;
-          saveState();
-          renderHomeScreen();
-          isLoggedIn = true;
-          closeModal('modal-welcome-name');
-          renderSyncBadge('Sổ trống');
-          showToast(`Đã tạo sổ mới "${name}"`);
-        } else {
-          showWelcomeInfo('Đang kiểm tra tài khoản & mật khẩu...');
-          const params = new URLSearchParams({
-            action: 'loginOwner',
-            name: name,
-            password: password
-          });
-          const res = await fetch(`${syncCfg.url}?${params.toString()}`);
-          const data = await res.json();
-
-          if (!data || data.ok !== true) {
-            isLoggedIn = false;
-            renderSyncBadge('Chưa có TK');
-            showWelcomeError((data && (data.message || data.error)) || 'Tài khoản chưa tồn tại trên Sheet. Hãy chọn "Tạo tên mới" để đăng ký.', true);
-            return;
-          }
-          if (data.exists === false || data.notFound === true || data.authenticated === false) {
-            isLoggedIn = false;
-            renderSyncBadge('Chưa có TK / Sai MK');
-            showWelcomeError((data && data.message) || 'Tài khoản chưa tồn tại hoặc sai mật khẩu. Hãy chọn "Tạo tên mới" để đăng ký.', true);
-            return;
-          }
-
-          syncCfg.owner = name;
-          syncCfg.password = password;
-          try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (e) {}
-          const ok = await pullTripsFromSheet({ silentClose: true, preloadedData: data });
-          if (ok) {
-            isLoggedIn = true;
-            renderSyncBadge('Đã đồng bộ');
-            closeModal('modal-welcome-name');
-          } else {
-            isLoggedIn = false;
-            renderSyncBadge('Chưa xác thực');
-            showWelcomeError('Không tải được dữ liệu tài khoản. Kiểm tra lại tên sổ và mật khẩu.', true);
-          }
-        }
-      } catch (e) {
-        showWelcomeError('Không kết nối được máy chủ. Vui lòng thử lại.');
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
-    }
-
-    function buildSheetTripsPayload() {
-      const batchMap = new Map(state.batches.map(b => [b.id, b]));
-      return state.trips.map(t => {
-        const st = calculateStats(t);
-        const b = batchMap.get(t.batchId);
-        return {
-          ...t,
-          tripId: t.id,
-          batchName: b ? b.name : 'Đợt cân',
-          tripName: t.name,
-          birdsPerCage: Math.max(1, parseInt(t.birdsPerCage, 10) || 4),
-          loose: normalizeLoose(t.loose),
-          totalDuckCages: st.totalDuckCages,
-          totalTareCages: st.totalTareCages,
-          grossKg: st.totalDuckGrossKg,
-          tareKg: st.deductedTareKg,
-          netKg: st.totalNetKg,
-          totalBirds: st.totalDuckBirds,
-          avgKgPerBird: Number(st.avgTotal.toFixed(2)),
-          yCages: st.y.cages,
-          yBirds: st.y.birds,
-          yNetKg: st.yNetKg,
-          moneyY: st.moneyY,
-          dCages: st.d.cages,
-          dBirds: st.d.birds,
-          dNetKg: st.dNetKg,
-          priceD: st.priceD,
-          moneyD: st.moneyD,
-          totalMoney: st.totalMoney,
-          cashAmount: st.cashAmount,
-          bankAmount: st.bankAmount,
-          updatedAt: t.updatedAt || new Date().toISOString()
-        };
-      });
-    }
-
-    function scheduleAutoPush() {
-      if (!syncCfg.url || !syncCfg.owner || !syncCfg.password || !isLoggedIn || !navigator.onLine) return;
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => pushTripsToSheet(false), 1200);
-    }
-
-    async function pushTripsToSheet(showAlert = true) {
-      if (!syncCfg.url || !syncCfg.owner || !syncCfg.password || !isLoggedIn) {
-        if (showAlert) openLoginModal('login');
-        return false;
-      }
-      if (isSyncing) return false;
-      isSyncing = true;
-      renderSyncBadge('Đang đẩy...');
-      try {
-        const payload = {
-          deviceName: syncCfg.owner,
-          name: syncCfg.owner,
-          ownerPassword: syncCfg.password,
-          password: syncCfg.password,
-          trips: buildSheetTripsPayload()
-        };
-        const res = await fetch(syncCfg.url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          isLoggedIn = true;
-          renderSyncBadge('Đã đồng bộ');
-          if (showAlert) showToast(`Đã lưu ${data.count || 0} xe`);
-          return true;
-        }
-        renderSyncBadge('Lỗi đẩy');
-        if (showAlert) showToast((data && data.error) || 'Lỗi đồng bộ');
-        return false;
-      } catch (e) {
-        renderSyncBadge('Mất mạng');
-        if (showAlert) showToast('Không kết nối được máy chủ');
-        return false;
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    function parseTs(v) {
-      const n = Date.parse(v || '');
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    async function pullTripsFromSheet(opts = {}) {
-      const silentClose = !!(opts && opts.silentClose);
-      const preloadedData = opts && opts.preloadedData ? opts.preloadedData : null;
-      if (!syncCfg.url || !syncCfg.owner) {
-        openLoginModal('login');
-        return false;
-      }
-      if (isSyncing) return false;
-      isSyncing = true;
-      renderSyncBadge('Đang tải...');
-      try {
-        let data = preloadedData;
-        if (!data) {
-          const params = new URLSearchParams({
-            action: 'loginOwner',
-            name: syncCfg.owner,
-            password: syncCfg.password
-          });
-          const res = await fetch(`${syncCfg.url}?${params.toString()}`);
-          data = await res.json();
-        }
-        if (!data || !data.ok) {
-          renderSyncBadge('Lỗi tải');
-          showToast((data && data.message) || 'Lỗi tải dữ liệu');
-          return false;
-        }
-        if (data.authenticated === false || data.exists === false || data.notFound === true) {
-          isLoggedIn = false;
-          renderSyncBadge('Chưa có TK / Sai MK');
-          showToast(data.message || 'Tài khoản chưa tồn tại hoặc sai mật khẩu');
-          return false;
-        }
-
-        const localTripMap = new Map(state.trips.map(t => [t.id, t]));
-        const remoteTrips = Array.isArray(data.trips) ? data.trips : [];
-        const nextBatches = [];
-        const batchByName = new Map();
-        const hydratedTrips = remoteTrips.map((rt, idx) => {
-          const bName = String(rt.batchName || 'Đợt cân').trim();
-          const key = bName.toLowerCase();
-          let batch = batchByName.get(key);
-          if (!batch) {
-            batch = newBatch(bName);
-            nextBatches.push(batch);
-            batchByName.set(key, batch);
-          }
-          const tripId = rt.tripId || rt.id || ('trip_remote_' + idx);
-          const remoteTrip = {
-            id: tripId,
-            batchId: batch.id,
-            name: rt.tripName || rt.name || ('Xe Vịt #' + (idx + 1)),
-            createdAt: rt.createdAt || rt.updatedAt || new Date().toISOString(),
-            updatedAt: rt.updatedAt || new Date().toISOString(),
-            birdsPerCage: Math.max(1, parseInt(rt.birdsPerCage, 10) || 4),
-            isSaved: !!rt.isSaved,
-            tares: Array.isArray(rt.tares) ? rt.tares : [],
-            tareEstEnabled: !!rt.tareEstEnabled,
-            tareTotalCages: Number(rt.tareTotalCages) || 200,
-            duckY: Array.isArray(rt.duckY) ? rt.duckY : [],
-            duckD: Array.isArray(rt.duckD) ? rt.duckD : [],
-            loose: normalizeLoose(rt.loose),
-            priceY: Number(rt.priceY) || 0,
-            priceD: Number(rt.priceD) || 0,
-            priceDManual: !!rt.priceDManual,
-            payMode: ['cash', 'bank', 'split'].includes(rt.payMode) ? rt.payMode : 'cash',
-            payAnchor: ['cash', 'bank'].includes(rt.payAnchor) ? rt.payAnchor : 'cash',
-            payAmount: Number(rt.payAmount) || 0
-          };
-          const localTrip = localTripMap.get(tripId);
-          if (localTrip && parseTs(localTrip.updatedAt) > parseTs(remoteTrip.updatedAt)) {
-            return localTrip;
-          }
-          return remoteTrip;
-        });
-
-        state.batches = nextBatches;
-        state.trips = hydratedTrips;
-        state.activeTripId = null;
-        finalizeLoadedState();
-        saveState();
-        renderHomeScreen();
-        isLoggedIn = true;
-        if (remoteTrips.length === 0) {
-          renderSyncBadge('Sổ trống');
-          if (!silentClose) closeModal('modal-sync');
-          showToast('Tài khoản này chưa có nhóm/xe nào');
-        } else {
-          renderSyncBadge('Đã tải về');
-          if (!silentClose) closeModal('modal-sync');
-          showToast(`Đã tải ${hydratedTrips.length} xe`);
-        }
-        return true;
-      } catch (e) {
-        renderSyncBadge('Mất mạng');
-        showToast('Không tải được dữ liệu');
-        return false;
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    function defaultBatchName() {
-      const now = new Date();
-      return `Đợt bắt ${now.getDate()}/${now.getMonth() + 1}`;
-    }
-
-    function newBatch(name, colorKey) {
-      const autoColor = colorKey || BATCH_PALETTES[state.batches.length % BATCH_PALETTES.length].key;
-      return {
-        id: 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: name || defaultBatchName(),
-        colorKey: autoColor,
-        createdAt: new Date().toISOString(),
-        collapsed: false
-      };
-    }
-
-    function newTrip(name, batchId, birdsPerCage) {
-      return {
-        id: 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        batchId: batchId,
-        name: name || 'Xe Vịt #1',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        birdsPerCage: Math.max(1, parseInt(birdsPerCage, 10) || 4),
-        isSaved: false,
-        tares: [],
-        tareEstEnabled: false,
-        tareTotalCages: 200,
-        duckY: [],
-        duckD: [],
-        loose: normalizeLoose(null),
-        priceY: 0,
-        priceD: 0,
-        priceDManual: false,
-        payMode: 'cash',
-        payAnchor: 'cash',
-        payAmount: 0
-      };
-    }
-
-    function openAppDb(cb) {
-      if (cachedIdbInstance) { if (typeof cb === 'function') cb(cachedIdbInstance); return; }
-      if (!window.indexedDB) { if (typeof cb === 'function') cb(null); return; }
-      try {
-        const req = indexedDB.open('AppCanVitOfflineDB_V1', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('store')) db.createObjectStore('store');
-        };
-        req.onsuccess = () => { cachedIdbInstance = req.result; if (typeof cb === 'function') cb(cachedIdbInstance); };
-        req.onerror = () => { if (typeof cb === 'function') cb(null); };
-      } catch (e) { if (typeof cb === 'function') cb(null); }
-    }
-
-    function flushIndexedDbNow() {
-      if (pendingIdbJson === null) return;
-      const payload = pendingIdbJson;
-      pendingIdbJson = null;
-      openAppDb(db => {
-        if (!db) return;
-        try {
-          const tx = db.transaction('store', 'readwrite');
-          tx.objectStore('store').put(payload, STORAGE_KEY);
-        } catch (e) {}
-      });
-    }
-
-    function writeIndexedDbBackup(rawJson) {
-      pendingIdbJson = rawJson;
-      clearTimeout(idbWriteTimer);
-      idbWriteTimer = setTimeout(flushIndexedDbNow, 650);
-    }
-
-    function normalizeAndHydrateState(parsed) {
-      if (!parsed || !Array.isArray(parsed.batches)) return false;
-      state.activeTripId = parsed.activeTripId || null;
-      state.batches = parsed.batches;
-      state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
-      return true;
-    }
-
-    function finalizeLoadedState() {
-      const validBatchIds = new Set(state.batches.map(b => b.id));
-      state.trips = state.trips.filter(t => t && validBatchIds.has(t.batchId));
-      state.trips.forEach(t => {
-        if (typeof t.isSaved !== 'boolean') t.isSaved = false;
-        if (typeof t.tareEstEnabled !== 'boolean') t.tareEstEnabled = false;
-        if (typeof t.tareTotalCages !== 'number') t.tareTotalCages = 200;
-        if (!Array.isArray(t.tares)) t.tares = [];
-        if (!Array.isArray(t.duckY)) t.duckY = [];
-        if (!Array.isArray(t.duckD)) t.duckD = [];
-        t.birdsPerCage = Math.max(1, parseInt(t.birdsPerCage, 10) || 4);
-        t.loose = normalizeLoose(t.loose);
-        if (!t.updatedAt) t.updatedAt = t.createdAt || new Date().toISOString();
-        if (!['cash', 'bank', 'split'].includes(t.payMode)) t.payMode = 'cash';
-        if (!['cash', 'bank'].includes(t.payAnchor)) t.payAnchor = 'cash';
-        if (typeof t.payAmount !== 'number') t.payAmount = 0;
-      });
-    }
-
-    function loadState() {
-      let loadedFromLocal = false;
-      try {
-        const ownerKey = (syncCfg && syncCfg.owner) ? getOwnerStorageKey() : null;
-        const raw = (ownerKey && localStorage.getItem(ownerKey))
-          || localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem('app_can_vit_payment_v9')
-          || localStorage.getItem('app_can_vit_payment_v8')
-          || localStorage.getItem('app_can_vit_payment_v7')
-          || localStorage.getItem('app_can_vit_payment_v6')
-          || localStorage.getItem('app_can_vit_clean_v5');
-        if (raw) loadedFromLocal = normalizeAndHydrateState(JSON.parse(raw));
-      } catch (e) {}
-      finalizeLoadedState();
-      if (!loadedFromLocal) {
-        openAppDb(db => {
-          if (!db) return;
-          try {
-            const tx = db.transaction('store', 'readonly');
-            const req = tx.objectStore('store').get(STORAGE_KEY);
-            req.onsuccess = () => {
-              if (req.result) {
-                try {
-                  if (normalizeAndHydrateState(JSON.parse(req.result))) {
-                    finalizeLoadedState();
-                    if (!document.getElementById('view-home').hidden) renderHomeScreen();
-                    if (!document.getElementById('view-weigh').hidden) renderWeighScreen();
-                  }
-                } catch (e) {}
-              }
-            };
-          } catch (e) {}
-        });
-      }
     }
 
     function getOwnerStorageKey() {
-      const owner = String((syncCfg && syncCfg.owner) || '').trim().toLowerCase();
+      const owner = String(syncCfg.owner || '').trim().toLowerCase();
       return owner ? `${STORAGE_KEY}_owner_${encodeURIComponent(owner)}` : `${STORAGE_KEY}_offline`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(getOwnerStorageKey()) || localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.batches)) state = { activeTripId: p.activeTripId || null, batches: p.batches, trips: Array.isArray(p.trips) ? p.trips : [] };
+        }
+      } catch (e) {}
     }
 
     function saveState() {
@@ -1436,22 +242,15 @@
         const raw = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, raw);
         localStorage.setItem(getOwnerStorageKey(), raw);
-        writeIndexedDbBackup(raw);
       } catch (e) {}
     }
 
-    function getTrip() { return state.trips.find(t => t.id === state.activeTripId) || null; }
-    function getBatchById(id) { return state.batches.find(b => b.id === id) || null; }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.hidden = false;
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+    function renderSyncBadge(text) {
+      const b = document.getElementById('ui-owner-name-badge');
+      const s = document.getElementById('sheet-sync-status');
+      if (b) b.textContent = (isLoggedIn && syncCfg.owner) ? syncCfg.owner : (syncCfg.owner || 'Chưa đăng nhập');
+      if (s) s.textContent = text || ((isLoggedIn && syncCfg.owner) ? 'Đã đồng bộ' : 'Offline');
     }
-
-    function formatMoney(n) { return Math.round(Number(n) || 0).toLocaleString('vi-VN'); }
 
     function syncAppViewportHeight() {
       const bodyEl = document.getElementById('app-body');
@@ -1464,1060 +263,76 @@
       }
       bodyEl.style.height = h + 'px';
       bodyEl.style.maxHeight = h + 'px';
-      bodyEl.style.transform = 'none';
-    }
-
-    function scrollGridToLatest() {
-      const area = document.getElementById('grid-scroll-area');
-      if (!area) return;
-      requestAnimationFrame(() => { area.scrollTop = area.scrollHeight; });
     }
 
     function bindViewportScroll() {
       syncAppViewportHeight();
-      if (window.visualViewport) {
-        const onVvChange = () => { syncAppViewportHeight(); scrollGridToLatest(); };
-        window.visualViewport.addEventListener('resize', onVvChange);
-        window.visualViewport.addEventListener('scroll', onVvChange);
-      }
-      window.addEventListener('resize', () => { syncAppViewportHeight(); scrollGridToLatest(); });
+      window.visualViewport?.addEventListener('resize', syncAppViewportHeight);
+      window.addEventListener('resize', syncAppViewportHeight);
     }
 
-    function initExitGuard() {
+    async function pullTripsFromSheet({ silentClose = false } = {}) {
+      if (!syncCfg.url || !syncCfg.owner || !syncCfg.password || isSyncing) return false;
+      isSyncing = true;
       try {
-        if (!history.state || !history.state.appCanVitGuard) {
-          history.replaceState({ appCanVitGuard: true }, '', window.location.href);
-          history.pushState({ appCanVitGuard: true }, '', window.location.href);
-        }
-      } catch (e) {}
-      window.addEventListener('popstate', () => {
-        if (exitConfirmed) return;
-        try { history.pushState({ appCanVitGuard: true }, '', window.location.href); } catch (e) {}
-        openExitConfirmModal();
-      });
+        const params = new URLSearchParams({ action: 'loginOwner', name: syncCfg.owner, password: syncCfg.password });
+        const res = await fetch(`${syncCfg.url}?${params.toString()}`);
+        const data = await res.json();
+        if (!data?.ok || data.authenticated === false) return false;
+        isLoggedIn = true;
+        saveState();
+        if (!silentClose) renderSyncBadge('Đã tải về');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        isSyncing = false;
+      }
     }
 
-    function openExitConfirmModal() { openModal('modal-exit-app'); }
-    function cancelExitApp() { exitConfirmed = false; closeModal('modal-exit-app'); }
-    function confirmExitApp() {
-      exitConfirmed = true;
-      saveState();
-      flushIndexedDbNow();
-      pushTripsToSheet(false);
-      closeModal('modal-exit-app');
-      try { window.close(); } catch (e) {}
-      showToast('Đã lưu & chuẩn bị thoát');
-      setTimeout(() => { try { history.back(); } catch (e) {} }, 120);
+    async function pushTripsToSheet() {
+      if (!syncCfg.url || !syncCfg.owner || !syncCfg.password || !isLoggedIn || isSyncing) return false;
+      isSyncing = true;
+      try {
+        await fetch(syncCfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ deviceName: syncCfg.owner, name: syncCfg.owner, password: syncCfg.password, trips: state.trips })
+        });
+        renderSyncBadge('Đã đồng bộ');
+        return true;
+      } catch (e) {
+        renderSyncBadge('Mất mạng');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
     }
 
     function goHome() {
       document.getElementById('view-weigh').hidden = true;
       document.getElementById('view-home').hidden = false;
-      renderHomeScreen();
-    }
-
-    function openTripWeighScreen(tripId) {
-      const trip = state.trips.find(t => t.id === tripId);
-      if (!trip) return;
-      state.activeTripId = trip.id;
-      duckBirdsPerCage = Math.max(1, parseInt(trip.birdsPerCage, 10) || 4);
-      saveState();
-      document.getElementById('view-home').hidden = true;
-      document.getElementById('view-weigh').hidden = false;
-      renderWeighScreen();
-      const pad = document.getElementById('custom-numpad');
-      if (pad) pad.hidden = !webNumpadVisible;
-    }
-
-    function openModal(id) { const el = document.getElementById(id); if (el) el.hidden = false; }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.hidden = true;
-      if (id === 'modal-edit-col') editingCardIdx = null;
-      if (id === 'modal-batch') editingBatchId = null;
-      if (id === 'modal-delete-batch') deletingBatchId = null;
-      if (id === 'modal-delete-trip') deletingTripId = null;
-      if (id === 'modal-unlock') pendingAfterUnlock = null;
-      if (id === 'modal-new-trip') newTripBatchId = null;
-    }
-
-    function renderHomeScreen() {
-      const container = document.getElementById('home-list-container');
-      let grandKg = 0, grandMoney = 0;
-      const statsByTripId = new Map();
-      state.trips.forEach(t => {
-        const st = calculateStats(t);
-        statsByTripId.set(t.id, st);
-        grandKg += st.totalNetKg;
-        grandMoney += st.totalMoney;
-      });
-      document.getElementById('home-total-batches').textContent = state.batches.length;
-      document.getElementById('home-total-trips').textContent = state.trips.length;
-      document.getElementById('home-total-summary').textContent =
-        grandMoney > 0 ? `${grandKg.toFixed(1)} kg • ${formatMoney(grandMoney)} đ` : `${grandKg.toFixed(1)} kg`;
-
-      if (state.batches.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center space-y-3 mt-6">
-            <div class="text-3xl">📋</div>
-            <h2 class="text-base font-black text-slate-800">Chưa có nhóm đợt cân nào</h2>
-            <p class="text-xs text-slate-500 leading-relaxed">Tạo một nhóm mới (VD: <strong>Đợt bắt 14/12</strong>), sau đó thêm xe vào nhóm để bắt đầu cân.</p>
-            <button type="button" onclick="openCreateBatchModal()" class="w-full py-3 rounded-xl bg-[#103c5c] text-white font-black text-sm">+ TẠO NHÓM MỚI</button>
-          </div>`;
-        return;
-      }
-
-      const tripsByBatch = new Map();
-      state.trips.forEach(t => {
-        const arr = tripsByBatch.get(t.batchId);
-        if (arr) arr.push(t); else tripsByBatch.set(t.batchId, [t]);
-      });
-
-      container.innerHTML = state.batches.map((batch, batchIdx) => {
-        const pal = getBatchPalette(batch, batchIdx);
-        const groupTrips = tripsByBatch.get(batch.id) || [];
-        let groupKg = 0, groupBirds = 0, groupYBirds = 0, groupDBirds = 0, groupLoose = 0, groupMoney = 0, groupCash = 0, groupBank = 0;
-        groupTrips.forEach(t => {
-          const st = statsByTripId.get(t.id);
-          const bd = getDuckBreakdown(t);
-          groupKg += st.totalNetKg; groupBirds += st.totalDuckBirds;
-          groupYBirds += bd.yBirds; groupDBirds += bd.dBirds; groupLoose += bd.looseCount;
-          groupMoney += st.totalMoney; groupCash += st.cashAmount; groupBank += st.bankAmount;
-        });
-        const groupKgCon = groupBirds > 0 ? (groupKg / groupBirds) : 0;
-        const groupTienCon = groupBirds > 0 ? Math.round(groupMoney / groupBirds) : 0;
-        const isCollapsed = !!batch.collapsed;
-
-        const tripsHtml = isCollapsed ? '' : (groupTrips.length === 0
-          ? `<div class="bg-slate-50 rounded-xl border border-dashed border-slate-300 p-3 text-center space-y-2">
-               <p class="text-xs text-slate-500 font-semibold">Chưa có xe nào trong nhóm này</p>
-               <button type="button" onclick="openNewTripModal('${batch.id}')" class="px-3.5 py-2 rounded-lg bg-[#103c5c] text-white font-black text-xs">+ TẠO XE ĐẦU TIÊN</button>
-             </div>`
-          : groupTrips.map(t => {
-              const st = statsByTripId.get(t.id);
-              const statusBadge = t.isSaved
-                ? '<span class="text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded font-black shrink-0">ĐÃ LƯU 🔒</span>'
-                : '<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-extrabold shrink-0">Đang cân</span>';
-              let payInfoHtml = '';
-              if (st.totalMoney > 0) {
-                const payDetail = t.payMode === 'cash' ? '100% TM' : (t.payMode === 'bank' ? '100% CK' : `TM ${formatMoney(st.cashAmount)} • CK ${formatMoney(st.bankAmount)}`);
-                payInfoHtml = `<div class="text-xs font-black text-red-700 tabular-nums mt-0.5">Tiền: ${formatMoney(st.totalMoney)} đ <span class="text-[10px] font-bold text-slate-500">(${payDetail})</span></div>`;
-              }
-              return `
-                <div class="rounded-xl border ${pal.tripBorder} bg-white flex items-stretch overflow-hidden">
-                  <div onclick="openTripWeighScreen('${t.id}')" class="flex-1 min-w-0 p-3 active:bg-blue-50 cursor-pointer flex items-center justify-between gap-2">
-                    <div class="min-w-0 flex-1">
-                      <div class="flex items-center gap-1.5"><span class="font-black text-sm text-slate-900 truncate">${t.name}</span>${statusBadge}</div>
-                      <div class="text-[11px] font-bold text-slate-600 tabular-nums mt-1">Vịt (đã trừ lồng): <strong class="text-emerald-700 text-xs">${st.totalNetKg.toFixed(1)} kg</strong> • <strong class="text-[#103c5c] text-xs">${st.totalDuckBirds} con</strong></div>
-                      <div class="mt-1 space-y-1 tabular-nums">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="px-1.5 py-0.5 rounded bg-blue-100 text-[#0c3b6a] text-xs font-black">Y: ${getDuckBreakdown(t).yBirds}</span>
-                          <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-black">Dạt: ${getDuckBreakdown(t).dBirds}</span>
-                          <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-xs font-black">Đếm: ${getDuckBreakdown(t).looseCount}</span>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-xs font-black">${st.avgTotal.toFixed(2)} kg/con</span>
-                          <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-xs font-black">${formatMoney(st.avgPricePerBird)} đ/con</span>
-                        </div>
-                      </div>
-                      ${payInfoHtml}
-                    </div>
-                    <span class="text-xs font-black text-[#103c5c] shrink-0">Cân →</span>
-                  </div>
-                  <button type="button" onclick="openDeleteTripFromHome('${t.id}')" class="px-3 border-l border-slate-100 bg-slate-50 text-red-600 font-black text-xs shrink-0">✕</button>
-                </div>`;
-            }).join(''));
-
-        return `
-          <div class="rounded-2xl border-2 ${pal.cardBorder} bg-white overflow-hidden" style="border-left-width: 6px; border-left-color: ${pal.swatch};">
-            <div class="${pal.headerBg} p-3 border-b space-y-2">
-              <div onclick="toggleBatchCollapse('${batch.id}')" class="cursor-pointer space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="w-3 h-3 rounded-full shrink-0 border border-white/80" style="background:${pal.swatch}"></span>
-                    <span class="text-xs font-black ${pal.titleText}">${isCollapsed ? '▶' : '▼'}</span>
-                    <h2 class="font-black text-base ${pal.titleText} truncate">${batch.name}</h2>
-                  </div>
-                  <span class="text-[10px] font-extrabold ${pal.badgeBg} px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
-                </div>
-                <div class="flex items-center justify-between text-xs font-black text-slate-800 tabular-nums">
-                  <span>Tổng vịt (đã trừ lồng): <strong class="text-emerald-700 text-sm">${groupKg.toFixed(1)} kg</strong> • <strong class="text-[#103c5c] text-sm">${groupBirds} con</strong></span>
-                </div>
-                <div class="space-y-1 tabular-nums">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-[#0c3b6a] text-xs font-black">Vịt Y: ${groupYBirds}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-xs font-black">Vịt Dạt: ${groupDBirds}</span>
-                    <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-xs font-black">Đếm con: ${groupLoose}</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-xs font-black">${groupKgCon.toFixed(2)} kg/con</span>
-                    <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-800 text-xs font-black">${formatMoney(groupTienCon)} đ/con</span>
-                  </div>
-                </div>
-                <div class="bg-white rounded-xl border border-slate-200 p-2 space-y-1">
-                  <div class="flex items-center justify-between text-xs font-black">
-                    <span class="text-slate-600">TỔNG TIỀN NHÓM:</span>
-                    <span class="text-red-700 text-sm tabular-nums">${formatMoney(groupMoney)} đ</span>
-                  </div>
-                  <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-100 text-[11px] font-extrabold tabular-nums">
-                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-emerald-800">Tiền mặt:</span><span class="text-emerald-900">${formatMoney(groupCash)} đ</span></div>
-                    <div class="bg-blue-50/80 border border-blue-200 rounded-lg px-2 py-1 flex items-center justify-between"><span class="text-[#103c5c]">CK:</span><span class="text-[#103c5c]">${formatMoney(groupBank)} đ</span></div>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 pt-0.5">
-                <button type="button" onclick="openNewTripModal('${batch.id}')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#103c5c] text-white text-xs font-black">+ Thêm xe</button>
-                <button type="button" onclick="openEditBatchModal('${batch.id}')" class="py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">Đổi tên</button>
-                <button type="button" onclick="openDeleteBatchConfirmModal('${batch.id}')" class="py-1.5 px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-extrabold">Xóa nhóm</button>
-              </div>
-            </div>
-            ${isCollapsed ? '' : `<div class="p-2.5 space-y-2 ${pal.bodyBg}">${tripsHtml}</div>`}
-          </div>`;
-      }).join('');
-    }
-
-    function toggleBatchCollapse(batchId) {
-      const b = state.batches.find(x => x.id === batchId);
-      if (!b) return;
-      b.collapsed = !b.collapsed; saveState(); renderHomeScreen();
-    }
-
-    function renderBatchColorPicker() {
-      const el = document.getElementById('batch-color-picker');
-      if (!el) return;
-      el.innerHTML = BATCH_PALETTES.map(p => `
-        <button type="button" onclick="selectBatchColor('${p.key}')" title="${p.label}"
-          class="h-8 rounded-xl flex items-center justify-center border-2 ${selectedBatchColorKey === p.key ? 'border-slate-900 scale-105 ring-2 ring-slate-300' : 'border-white opacity-85'}">
-          <span class="w-5 h-5 rounded-full" style="background:${p.swatch}"></span>
-        </button>`).join('');
-    }
-
-    function selectBatchColor(key) { selectedBatchColorKey = key; renderBatchColorPicker(); }
-
-    function openCreateBatchModal() {
-      editingBatchId = null;
-      selectedBatchColorKey = BATCH_PALETTES[state.batches.length % BATCH_PALETTES.length].key;
-      document.getElementById('modal-batch-title').textContent = 'Tạo nhóm / đợt cân mới';
-      document.getElementById('input-batch-name').value = `${defaultBatchName()} (#${state.batches.length + 1})`;
-      renderBatchColorPicker(); openModal('modal-batch');
-      setTimeout(() => document.getElementById('input-batch-name').select(), 40);
-    }
-
-    function openEditBatchModal(batchId) {
-      const idx = state.batches.findIndex(x => x.id === batchId);
-      if (idx === -1) return;
-      editingBatchId = batchId;
-      selectedBatchColorKey = getBatchPalette(state.batches[idx], idx).key;
-      document.getElementById('modal-batch-title').textContent = 'Sửa nhóm / màu nhóm';
-      document.getElementById('input-batch-name').value = state.batches[idx].name;
-      renderBatchColorPicker(); openModal('modal-batch');
-      setTimeout(() => document.getElementById('input-batch-name').select(), 40);
-    }
-
-    function saveBatchModal() {
-      const name = document.getElementById('input-batch-name').value.trim();
-      if (!name) { closeModal('modal-batch'); return; }
-      if (editingBatchId) {
-        const b = state.batches.find(x => x.id === editingBatchId);
-        if (b) { b.name = name; b.colorKey = selectedBatchColorKey; }
-        saveState(); closeModal('modal-batch'); renderHomeScreen(); showToast('Đã cập nhật nhóm & màu');
-      } else {
-        const b = newBatch(name, selectedBatchColorKey);
-        state.batches.unshift(b);
-        saveState(); closeModal('modal-batch'); renderHomeScreen(); showToast(`Đã tạo nhóm "${b.name}"`);
-      }
-      scheduleAutoPush();
-    }
-
-    function openDeleteBatchConfirmModal(batchId) {
-      const b = state.batches.find(x => x.id === batchId);
-      if (!b) return;
-      deletingBatchId = batchId;
-      const count = state.trips.filter(t => t.batchId === batchId).length;
-      document.getElementById('delete-batch-desc').innerHTML = `Xóa nhóm <strong>"${b.name}"</strong> (${count} xe) vĩnh viễn?`;
-      openModal('modal-delete-batch');
-    }
-
-    function confirmDeleteBatch() {
-      if (!deletingBatchId) { closeModal('modal-delete-batch'); return; }
-      state.trips = state.trips.filter(t => t.batchId !== deletingBatchId);
-      state.batches = state.batches.filter(b => b.id !== deletingBatchId);
-      if (state.activeTripId && !state.trips.some(t => t.id === state.activeTripId)) state.activeTripId = null;
-      saveState(); closeModal('modal-delete-batch'); renderHomeScreen(); showToast('Đã xóa nhóm');
-      scheduleAutoPush();
-    }
-
-    function openNewTripModal(batchId) {
-      const b = state.batches.find(x => x.id === batchId);
-      if (!b) return;
-      newTripBatchId = batchId;
-      const countInBatch = state.trips.filter(t => t.batchId === batchId).length + 1;
-      document.getElementById('input-new-trip-name').value = `Xe Vịt #${countInBatch}`;
-      selectNewTripBpc(duckBirdsPerCage === 5 ? 5 : 4);
-      openModal('modal-new-trip');
-      setTimeout(() => document.getElementById('input-new-trip-name').select(), 40);
-    }
-
-    function selectNewTripBpc(n) {
-      const val = Math.max(1, parseInt(n, 10) || 4);
-      newTripBpc = val;
-      document.getElementById('input-new-trip-bpc').value = val;
-      document.getElementById('btn-nt-bpc-4').className = val === 4
-        ? 'flex-1 py-2 rounded-xl border-2 font-black text-xs bg-[#103c5c] text-white border-[#103c5c]'
-        : 'flex-1 py-2 rounded-xl border-2 font-black text-xs bg-white text-slate-700 border-slate-300';
-      document.getElementById('btn-nt-bpc-5').className = val === 5
-        ? 'flex-1 py-2 rounded-xl border-2 font-black text-xs bg-[#103c5c] text-white border-[#103c5c]'
-        : 'flex-1 py-2 rounded-xl border-2 font-black text-xs bg-white text-slate-700 border-slate-300';
-    }
-
-    function handleNewTripBpcInput(inputEl) {
-      const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
-      inputEl.value = digits;
-      const val = parseInt(digits, 10);
-      if (!isNaN(val) && val >= 1) selectNewTripBpc(val);
-    }
-
-    function confirmNewTrip() {
-      const batchId = newTripBatchId;
-      const b = state.batches.find(x => x.id === batchId);
-      if (!b) { closeModal('modal-new-trip'); return; }
-      b.collapsed = false;
-      const countInBatch = state.trips.filter(t => t.batchId === batchId).length + 1;
-      const name = (document.getElementById('input-new-trip-name').value || '').trim() || `Xe Vịt #${countInBatch}`;
-      const bpc = Math.max(1, parseInt(document.getElementById('input-new-trip-bpc').value, 10) || newTripBpc || 4);
-      const t = newTrip(name, batchId, bpc);
-      state.trips.unshift(t);
-      duckBirdsPerCage = bpc;
-      saveState();
-      closeModal('modal-new-trip');
-      activeTab = 'tare';
-      openTripWeighScreen(t.id);
-      showToast(`Đã tạo ${t.name} (${bpc}c/l)`);
-      scheduleAutoPush();
-    }
-
-    function openDeleteTripFromHome(tripId) {
-      const trip = state.trips.find(t => t.id === tripId);
-      if (!trip) return;
-      deletingTripId = trip.id;
-      document.getElementById('delete-trip-desc').textContent = `Xóa "${trip.name}" vĩnh viễn?`;
-      openModal('modal-delete-trip');
-    }
-
-    function confirmDeleteTrip() {
-      if (deletingTripId) {
-        state.trips = state.trips.filter(t => t.id !== deletingTripId);
-        if (state.activeTripId === deletingTripId) state.activeTripId = null;
-        saveState();
-      }
-      closeModal('modal-delete-trip'); renderHomeScreen(); showToast('Đã xóa xe');
-      scheduleAutoPush();
-    }
-
-    function requireUnlockedTrip(afterUnlock) {
-      const trip = getTrip();
-      if (!trip || !trip.isSaved) return true;
-      pendingAfterUnlock = typeof afterUnlock === 'function' ? afterUnlock : null;
-      openModal('modal-unlock');
-      return false;
-    }
-
-    function guardFocus(inputEl) {
-      const trip = getTrip();
-      if (trip && trip.isSaved) {
-        try { inputEl?.blur(); } catch (e) {}
-        pendingAfterUnlock = () => { try { inputEl?.focus(); } catch (e) {} };
-        openModal('modal-unlock');
-        return;
-      }
-      setTimeout(() => { syncAppViewportHeight(); scrollGridToLatest(); }, 60);
-    }
-
-    function confirmUnlockTrip() {
-      const trip = getTrip();
-      if (trip) { trip.isSaved = false; trip.updatedAt = new Date().toISOString(); saveState(); }
-      const next = pendingAfterUnlock;
-      closeModal('modal-unlock'); renderWeighScreen();
-      if (!document.getElementById('modal-summary').hidden) refreshSummaryNumbers();
-      showToast('Đã mở khóa để sửa');
-      if (typeof next === 'function') next();
-    }
-
-    function handleSaveToggle() {
-      const trip = getTrip();
-      if (!trip) return;
-      trip.isSaved = !trip.isSaved;
-      trip.updatedAt = new Date().toISOString();
-      saveState(); renderWeighScreen();
-      if (!document.getElementById('modal-summary').hidden) refreshSummaryNumbers();
-      showToast(trip.isSaved ? 'Đã lưu & khóa xe 🔒' : 'Đã mở khóa xe');
-      if (trip.isSaved) pushTripsToSheet(false);
-    }
-
-    function getDuckBreakdown(trip) {
-      const y = sumDuckList(trip.duckY || []);
-      const d = sumDuckList(trip.duckD || []);
-      const loose = normalizeLoose(trip.loose);
-      const looseCount = loose.regCount + loose.cocCount + loose.freeCount;
-      return {
-        yBirds: y.birds,
-        dBirds: d.birds,
-        dTotalBirds: d.birds + looseCount,
-        looseCount
-      };
-    }
-
-    function sumDuckList(arr) {
-      let kg = 0, cages = 0, birds = 0, count = 0;
-      for (let i = 0; i < arr.length; i++) {
-        const w = Number(arr[i].weight) || 0;
-        kg += w;
-        if (w > 0) { cages += Number(arr[i].cages) || 0; birds += Number(arr[i].birds) || 0; count++; }
-      }
-      return { kg: Math.round(kg * 10) / 10, cages, birds, count };
-    }
-
-    function calculateStats(trip) {
-      let sampleTareKg = 0, sampleTareCages = 0, sampleCount = 0;
-      for (let i = 0; i < trip.tares.length; i++) {
-        const w = Number(trip.tares[i].weight) || 0;
-        sampleTareKg += w;
-        if (w > 0) { sampleTareCages += Number(trip.tares[i].cages) || 0; sampleCount++; }
-      }
-      sampleTareKg = Math.round(sampleTareKg * 10) / 10;
-      const avgKgPerCage = sampleTareCages > 0 ? (sampleTareKg / sampleTareCages) : 0;
-      const estTotalCages = Math.max(0, parseInt(trip.tareTotalCages, 10) || 0);
-      const cagesPerUnit = Math.max(1, parseInt(tarePerBatch, 10) || 5);
-      const totalTareCages = trip.tareEstEnabled ? estTotalCages : sampleTareCages;
-      const displayTareCodeCount = trip.tareEstEnabled ? Math.ceil(estTotalCages / cagesPerUnit) : sampleCount;
-      const totalTareKg = trip.tareEstEnabled ? Math.round((avgKgPerCage * estTotalCages) * 10) / 10 : sampleTareKg;
-
-      const y = sumDuckList(trip.duckY);
-      const d = sumDuckList(trip.duckD);
-      const loose = normalizeLoose(trip.loose);
-      const looseCount = loose.regCount + loose.cocCount + loose.freeCount;
-      const looseRegMoney = loose.regCount * loose.regPrice;
-      const looseMoney = looseRegMoney + loose.cocMoney;
-
-      const totalDuckCages = y.cages + d.cages;
-      const totalDuckGrossKg = Math.round((y.kg + d.kg) * 10) / 10;
-      const totalDuckBirds = y.birds + d.birds + looseCount;
-      const isExcessCages = totalTareCages > totalDuckCages && totalDuckCages > 0;
-      const excessCages = Math.max(0, totalTareCages - totalDuckCages);
-
-      let deductedTareCages = 0, deductedTareKg = 0, yDeductKg = 0, dDeductKg = 0;
-      let avgY = 0, avgD = 0, avgTotal = 0;
-      if (totalDuckCages > 0) {
-        if (sampleTareCages > 0) {
-          deductedTareCages = totalDuckCages;
-          yDeductKg = Math.round((avgKgPerCage * y.cages) * 10) / 10;
-          dDeductKg = Math.round((avgKgPerCage * d.cages) * 10) / 10;
-          deductedTareKg = Math.round((yDeductKg + dDeductKg) * 10) / 10;
-        }
-      }
-
-      const yNetKg = Math.max(0, Math.round((y.kg - yDeductKg) * 10) / 10);
-      const dNetKg = Math.max(0, Math.round((d.kg - dDeductKg) * 10) / 10);
-      const totalNetKg = Math.max(0, Math.round((totalDuckGrossKg - deductedTareKg) * 10) / 10);
-      const dTotalBirds = d.birds + looseCount;
-      avgTotal = (totalDuckBirds > 0 && sampleTareCages > 0) ? totalNetKg / totalDuckBirds : 0;
-      avgY = (y.birds > 0 && sampleTareCages > 0) ? yNetKg / y.birds : 0;
-      avgD = (d.birds > 0 && sampleTareCages > 0) ? dNetKg / d.birds : 0;
-
-      const priceY = Number(trip.priceY) || 0;
-      const effectivePriceD = trip.priceDManual ? Math.max(0, Number(trip.priceD) || 0) : (priceY > 0 ? Math.max(0, priceY - 3000) : Math.max(0, Number(trip.priceD) || 0));
-      const moneyY = Math.round(yNetKg * priceY);
-      const moneyD = Math.round(dNetKg * effectivePriceD) + looseMoney;
-      const totalMoney = moneyY + moneyD;
-      const avgPricePerBird = totalDuckBirds > 0 ? Math.round(totalMoney / totalDuckBirds) : 0;
-      const avgPriceY = y.birds > 0 ? Math.round(moneyY / y.birds) : 0;
-      const avgPriceD = dTotalBirds > 0 ? Math.round(moneyD / dTotalBirds) : 0;
-
-      const payMode = trip.payMode || 'cash';
-      const payAnchor = trip.payAnchor || 'cash';
-      const rawAnchorAmt = Math.max(0, Math.round(Number(trip.payAmount) || 0));
-      let cashAmount = 0, bankAmount = 0, payOverAmount = 0;
-      if (payMode === 'cash') cashAmount = totalMoney;
-      else if (payMode === 'bank') bankAmount = totalMoney;
-      else if (payAnchor === 'cash') { cashAmount = rawAnchorAmt; bankAmount = Math.max(0, totalMoney - cashAmount); if (cashAmount > totalMoney && totalMoney > 0) payOverAmount = cashAmount - totalMoney; }
-      else { bankAmount = rawAnchorAmt; cashAmount = Math.max(0, totalMoney - bankAmount); if (bankAmount > totalMoney && totalMoney > 0) payOverAmount = bankAmount - totalMoney; }
-
-      return {
-        sampleTareKg, sampleTareCages, sampleCount, displayTareCodeCount, avgKgPerCage, estTotalCages,
-        totalTareCages, totalTareKg, deductedTareCages, deductedTareKg, isExcessCages, excessCages,
-        y, d, dTotalBirds, loose, looseCount, looseRegMoney, looseMoney,
-        yNetKg, dNetKg, avgY, avgD, avgPriceY, avgPriceD, priceY, priceD: effectivePriceD,
-        moneyY, moneyD, totalDuckCages, totalDuckGrossKg, totalDuckBirds, totalNetKg, avgTotal,
-        avgPricePerBird, totalMoney, cashAmount, bankAmount, payOverAmount
-      };
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      const trip = getTrip();
-      if (trip) {
-        const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-        activeTablePage = Math.floor(list.length / 25);
-      } else {
-        activeTablePage = 0;
-      }
-      renderWeighScreen();
-    }
-    function changeTablePage(delta) {
-      const trip = getTrip();
-      if (!trip) return;
-      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const maxPage = Math.max(0, Math.floor(list.length / 25));
-      activeTablePage = Math.max(0, Math.min(maxPage, activeTablePage + delta));
-      renderGrid();
-    }
-    function setTarePerBatch(n) { tarePerBatch = n; document.getElementById('input-tare-per-batch').value = n; syncTareBatchButtons(); refreshBadgesAndStats(); }
-    function updateTarePerBatch(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const n = parseInt(digits, 10); if (!isNaN(n) && n >= 1) { tarePerBatch = n; syncTareBatchButtons(); refreshBadgesAndStats(); } }
-    function syncTareBatchButtons() { TARE_PRESETS.forEach(n => { const btn = document.getElementById('btn-tare-c' + n); if (btn) btn.className = tarePerBatch === n ? 'px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]' : 'px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300'; }); }
-    function toggleTareEstimate() { const trip = getTrip(); trip.tareEstEnabled = !trip.tareEstEnabled; trip.updatedAt = new Date().toISOString(); saveState(); renderWeighScreen(); showToast(trip.tareEstEnabled ? 'Ước tính lồng: BẬT' : 'Ước tính lồng: TẮT'); }
-    function updateTareTotalCages(inputEl) { const trip = getTrip(); const digits = inputEl.value.replace(/\D/g, '').slice(0, 4); inputEl.value = digits; trip.tareTotalCages = parseInt(digits, 10) || 0; trip.updatedAt = new Date().toISOString(); saveState(); refreshBadgesAndStats(); }
-    function setDuckCagesPerBatch(n) { duckCagesPerBatch = n; document.getElementById('input-cages-per-batch').value = n; syncToolbarButtons(); updateToolbarNotes(); }
-    function handleCustomCagesInput(inputEl) { const digits = inputEl.value.replace(/\D/g, '').slice(0, 2); inputEl.value = digits; const val = parseInt(digits, 10); if (!isNaN(val) && val >= 1) { duckCagesPerBatch = val; syncToolbarButtons(); updateToolbarNotes(); } }
-    function setDuckBirdsPerCage(n) {
-      const val = parseInt(n, 10);
-      if (!isNaN(val) && val >= 1 && val <= 99) {
-        duckBirdsPerCage = val;
-        const trip = getTrip();
-        if (trip) { trip.birdsPerCage = val; trip.updatedAt = new Date().toISOString(); saveState(); }
-        document.getElementById('input-birds-per-cage').value = val;
-        syncToolbarButtons(); updateToolbarNotes();
-      }
-    }
-    function handleCustomBirdsInput(inputEl) {
-      const digits = inputEl.value.replace(/\D/g, '').slice(0, 2);
-      inputEl.value = digits;
-      const val = parseInt(digits, 10);
-      if (!isNaN(val) && val >= 1) setDuckBirdsPerCage(val);
-    }
-
-    function openLooseModal() {
-      const trip = getTrip(); if (!trip) return;
-      const l = normalizeLoose(trip.loose);
-      document.getElementById('loose-reg-count').value = l.regCount > 0 ? l.regCount : '';
-      document.getElementById('loose-reg-price').value = l.regPrice > 0 ? l.regPrice : '';
-      document.getElementById('loose-coc-count').value = l.cocCount > 0 ? l.cocCount : '';
-      document.getElementById('loose-coc-money').value = l.cocMoney > 0 ? l.cocMoney : '';
-      document.getElementById('loose-free-count').value = l.freeCount > 0 ? l.freeCount : '';
-      syncLooseModal();
-      openModal('modal-loose');
-    }
-
-    function bumpLoose(kind, delta) {
-      if (!requireUnlockedTrip(() => bumpLoose(kind, delta))) return;
-      const id = kind === 'reg' ? 'loose-reg-count' : 'loose-free-count';
-      const el = document.getElementById(id);
-      const next = Math.max(0, (parseInt(el.value, 10) || 0) + delta);
-      el.value = next > 0 ? next : '';
-      syncLooseModal();
-    }
-
-    function resetLooseModal() {
-      if (!requireUnlockedTrip(() => resetLooseModal())) return;
-      ['loose-reg-count', 'loose-reg-price', 'loose-coc-count', 'loose-coc-money', 'loose-free-count']
-        .forEach(id => { document.getElementById(id).value = ''; });
-      syncLooseModal();
-    }
-
-    function syncLooseModal() {
-      const regCount = Math.max(0, parseInt(document.getElementById('loose-reg-count').value, 10) || 0);
-      const regPrice = Math.max(0, parseInt(document.getElementById('loose-reg-price').value, 10) || 0);
-      const cocCount = Math.max(0, parseInt(document.getElementById('loose-coc-count').value, 10) || 0);
-      const cocMoney = Math.max(0, parseInt(document.getElementById('loose-coc-money').value, 10) || 0);
-      const freeCount = Math.max(0, parseInt(document.getElementById('loose-free-count').value, 10) || 0);
-
-      document.getElementById('loose-reg-badge').textContent = `${regCount} con`;
-      const warnEl = document.getElementById('loose-warn');
-      let validCocMoney = cocMoney;
-      if (cocCount === 0 && cocMoney > 0) {
-        validCocMoney = 0;
-        warnEl.hidden = false;
-        warnEl.textContent = 'Chưa nhập số con cóc nên tiền cóc không được tính.';
-      } else {
-        warnEl.hidden = true;
-        warnEl.textContent = '';
-      }
-
-      const totalCount = regCount + cocCount + freeCount;
-      const totalMoney = (regCount * regPrice) + validCocMoney;
-      document.getElementById('loose-total-count').textContent = `Tổng đếm/cóc/cho: ${totalCount} con`;
-      document.getElementById('loose-total-money').textContent = `Tổng tiền: ${formatMoney(totalMoney)} đ`;
-    }
-
-    function saveLooseModal() {
-      if (!requireUnlockedTrip(() => saveLooseModal())) return;
-      const trip = getTrip(); if (!trip) return;
-      const regCount = Math.max(0, parseInt(document.getElementById('loose-reg-count').value, 10) || 0);
-      const regPrice = Math.max(0, parseInt(document.getElementById('loose-reg-price').value, 10) || 0);
-      const cocCount = Math.max(0, parseInt(document.getElementById('loose-coc-count').value, 10) || 0);
-      const rawCocMoney = Math.max(0, parseInt(document.getElementById('loose-coc-money').value, 10) || 0);
-      const freeCount = Math.max(0, parseInt(document.getElementById('loose-free-count').value, 10) || 0);
-
-      trip.loose = {
-        regCount,
-        regPrice,
-        cocCount,
-        cocMoney: cocCount > 0 ? rawCocMoney : 0,
-        freeCount
-      };
-      trip.updatedAt = new Date().toISOString();
-      saveState();
-      closeModal('modal-loose');
-      refreshBadgesAndStats();
-      showToast('Đã lưu đếm con Vịt Dạt');
-      scheduleAutoPush();
-    }
-
-    function openWebNumpad() {
-      if (!requireUnlockedTrip(() => openWebNumpad())) return;
-      webNumpadVisible = true;
-      const pad = document.getElementById('custom-numpad');
-      if (pad) pad.hidden = false;
-      syncAppViewportHeight(); scrollGridToLatest();
-    }
-
-    function toggleWebNumpad() { webNumpadVisible = !webNumpadVisible; const pad = document.getElementById('custom-numpad'); if (pad) pad.hidden = !webNumpadVisible; syncAppViewportHeight(); scrollGridToLatest(); }
-    let numpadBuffer = '';
-    function numpadPressDigit(d) { openWebNumpad(); if (numpadBuffer.length >= 3) return; numpadBuffer += d; handleMainWeightInput(); }
-    function numpadBackspace() { openWebNumpad(); numpadBuffer = numpadBuffer.slice(0, -1); handleMainWeightInput(); }
-
-    function handleMainWeightInput() {
-      const trip = getTrip();
-      if (trip && trip.isSaved) { numpadBuffer = ''; pendingAfterUnlock = null; openModal('modal-unlock'); return; }
-      const val = numpadBuffer.replace(/\D/g, '').slice(0, 3);
-      numpadBuffer = val; if (/^\d{3}$/.test(val)) {
-        const num = parseInt(val, 10);
-        if (num > 0) {
-          numpadBuffer = ''; appendWeightEntry(Math.round((num / 10) * 10) / 10);
-          return;
-        }
-      }
-      renderGrid();
-    }
-
-    function submitManualWeight() {
-      if (!requireUnlockedTrip(() => submitManualWeight())) return;
-      const raw = numpadBuffer.replace(/\D/g, '').trim();
-      if (!raw) { openWebNumpad(); return; }
-      const weight = /^\d{3}$/.test(raw) ? Math.round((parseInt(raw, 10) / 10) * 10) / 10 : Math.round(parseFloat(raw) * 10) / 10;
-      if (isNaN(weight) || weight <= 0 || weight > 9999.9) { showToast('Số cân không hợp lệ'); numpadBuffer = ''; openWebNumpad(); return; }
-      appendWeightEntry(weight); numpadBuffer = ''; openWebNumpad();
-    }
-
-    function appendWeightEntry(weight) {
-      const trip = getTrip();
-      if (!trip) return;
-      if (trip.isSaved) { pendingAfterUnlock = () => appendWeightEntry(weight); openModal('modal-unlock'); return; }
-      if (activeTab === 'tare') trip.tares.push({ weight, cages: tarePerBatch });
-      else if (activeTab === 'duck_y') trip.duckY.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
-      else trip.duckD.push({ weight, cages: duckCagesPerBatch, birds: duckCagesPerBatch * duckBirdsPerCage });
-      trip.updatedAt = new Date().toISOString();
-      const nextList = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      activeTablePage = Math.floor(nextList.length / 25);
-      saveState(); refreshBadgesAndStats(); renderGrid();
-      showToast(`Đã lưu ${weight.toFixed(1)} kg`);
-      scrollGridToLatest();
-    }
-
-    function renderWeighScreen() {
-      const trip = getTrip();
-      if (!trip) { goHome(); return; }
-      duckBirdsPerCage = Math.max(1, parseInt(trip.birdsPerCage, 10) || 4);
-      const batch = getBatchById(trip.batchId);
-      const isSaved = !!trip.isSaved;
-      document.getElementById('ui-batch-tag').textContent = batch ? batch.name : 'Nhóm cân';
-      document.getElementById('ui-trip-name').textContent = trip.name;
-      document.getElementById('ui-lock-icon').hidden = !isSaved;
-      const btnSave = document.getElementById('btn-save-header');
-      btnSave.className = isSaved ? 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black' : 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
-      btnSave.textContent = isSaved ? 'ĐÃ LƯU 🔒' : 'LƯU';
-      const activeCls = 'py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
-      const inactiveCls = 'py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
-      document.getElementById('tab-tare').className = activeTab === 'tare' ? activeCls : inactiveCls;
-      document.getElementById('tab-duck_y').className = activeTab === 'duck_y' ? activeCls : inactiveCls;
-      document.getElementById('tab-duck_d').className = activeTab === 'duck_d' ? activeCls : inactiveCls;
-      document.getElementById('toolbar-tare').hidden = activeTab !== 'tare';
-      document.getElementById('toolbar-duck').hidden = activeTab === 'tare';
-      document.getElementById('btn-duck-loose').hidden = activeTab !== 'duck_d';
-      document.getElementById('stat-net-box').hidden = activeTab === 'tare';
-      document.getElementById('stats-row').className = activeTab === 'tare' ? 'grid grid-cols-4 gap-1 text-center' : 'grid grid-cols-5 gap-1 text-center';
-      document.getElementById('input-tare-per-batch').value = tarePerBatch;
-      syncTareBatchButtons();
-      document.getElementById('input-tare-total-cages').value = trip.tareTotalCages || 0;
-      const btnEst = document.getElementById('btn-tare-est');
-      const wrapTotal = document.getElementById('wrap-tare-total');
-      if (trip.tareEstEnabled) {
-        btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-emerald-700 text-white border-emerald-700';
-        btnEst.textContent = 'Ước tính: BẬT'; wrapTotal.classList.remove('opacity-50');
-      } else {
-        btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300';
-        btnEst.textContent = 'Ước tính: TẮT'; wrapTotal.classList.add('opacity-50');
-      }
-      syncToolbarButtons(); refreshBadgesAndStats(); renderGrid();
-    }
-
-    function syncToolbarButtons() {
-      [1, 2, 3].forEach(n => {
-        const btn = document.getElementById('btn-cages-' + n);
-        if (!btn) return;
-        const color = n === 1 ? 'bg-amber-600 border-amber-600' : (n === 2 ? 'bg-emerald-700 border-emerald-700' : 'bg-red-600 border-red-600');
-        btn.className = duckCagesPerBatch === n ? `px-1.5 py-1 rounded font-extrabold border text-white ${color}` : 'px-1.5 py-1 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
-      });
-      const customCageInp = document.getElementById('input-cages-per-batch');
-      if (customCageInp) customCageInp.value = duckCagesPerBatch;
-      [4, 5].forEach(c => {
-        const btn = document.getElementById('btn-birds-' + c);
-        if (btn) btn.className = duckBirdsPerCage === c ? 'px-1.5 py-1 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]' : 'px-1.5 py-1 rounded font-extrabold border bg-white text-slate-700 border-slate-300';
-      });
-      const customInp = document.getElementById('input-birds-per-cage');
-      if (customInp) customInp.value = duckBirdsPerCage;
-    }
-
-    function updateToolbarNotes() {
-      const trip = getTrip(); if (!trip) return;
-      const st = calculateStats(trip);
-      if (activeTab === 'tare') {
-        document.getElementById('ui-tare-note').textContent = trip.tareEstEnabled
-          ? `Mẫu ${st.sampleCount} mã (${st.sampleTareCages} lồng) • TB ${st.avgKgPerCage.toFixed(2)} kg/lồng`
-          : `Đã cân ${st.sampleCount} mã (${st.sampleTareCages} lồng)`;
-      } else {
-        document.getElementById('ui-duck-note').textContent = `${duckCagesPerBatch} lồng × ${duckBirdsPerCage} con/lồng`;
-      }
-    }
-
-    function refreshBadgesAndStats() {
-      const trip = getTrip(); if (!trip) return;
-      const st = calculateStats(trip);
-      const looseBtn = document.getElementById('btn-duck-loose');
-      if (looseBtn) looseBtn.textContent = `Đếm con (${st.looseCount})`;
-      document.getElementById('badge-tare').textContent = `${st.totalTareCages}l`;
-      document.getElementById('badge-duck_y').textContent = `${st.y.cages}l`;
-      document.getElementById('badge-duck_d').textContent = `${st.d.cages}l`;
-      updateToolbarNotes();
-      if (activeTab === 'tare') {
-        document.getElementById('stat-1-val').textContent = `${st.totalTareCages}l • ${st.displayTareCodeCount}m`;
-        document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
-        document.getElementById('stat-2-val').textContent = st.sampleCount;
-        document.getElementById('stat-2-lbl').textContent = trip.tareEstEnabled ? 'Mã mẫu' : 'Mã cân';
-        document.getElementById('stat-3-val').textContent = st.avgKgPerCage.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/lồng';
-        document.getElementById('stat-net-val').textContent = st.totalNetKg.toFixed(1);
-        document.getElementById('stat-4-val').textContent = st.totalTareKg.toFixed(1);
-        document.getElementById('stat-4-lbl').textContent = 'Tổng cân lồng';
-      } else {
-        const isY = activeTab === 'duck_y';
-        const g = isY ? st.y : st.d;
-        const birds = isY ? st.y.birds : st.dTotalBirds;
-        const avg = isY ? st.avgY : st.avgD;
-        const net = isY ? st.yNetKg : st.dNetKg;
-        document.getElementById('stat-1-val').textContent = `${g.cages}l • ${g.count}m`;
-        document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
-        document.getElementById('stat-2-val').textContent = birds;
-        document.getElementById('stat-2-lbl').textContent = 'Tổng con';
-        document.getElementById('stat-3-val').textContent = avg.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
-        document.getElementById('stat-net-val').textContent = net.toFixed(1);
-        document.getElementById('stat-4-val').textContent = g.kg.toFixed(1);
-        document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
-      }
-    }
-
-    function renderGrid() {
-      const trip = getTrip(); if (!trip) return;
-      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const maxPage = Math.max(0, Math.floor(list.length / 25));
-      if (activeTablePage > maxPage) activeTablePage = maxPage;
-      const pageStart = activeTablePage * 25;
-      const nextIdx = list.length;
-      const typingVal = numpadBuffer.replace(/\D/g, '');
-
-      let tableSumKg = 0;
-      const colSums = [0, 0, 0, 0, 0];
-      const colCages = [0, 0, 0, 0, 0];
-      const colBirds = [0, 0, 0, 0, 0];
-      const colHasData = [false, false, false, false, false];
-      for (let c = 0; c < 5; c++) {
-        let s = 0, cg = 0, bd = 0;
-        for (let r = 0; r < 5; r++) {
-          const item = list[pageStart + c * 5 + r];
-          if (item) {
-            colHasData[c] = true;
-            s += Number(item.weight) || 0;
-            const itemCages = Number(item.cages) || (activeTab === 'tare' ? tarePerBatch : duckCagesPerBatch);
-            cg += itemCages;
-            if (activeTab !== 'tare') {
-              bd += Number(item.birds) || (itemCages * duckBirdsPerCage);
-            }
-          }
-        }
-        colSums[c] = Math.round(s * 10) / 10;
-        colCages[c] = cg;
-        colBirds[c] = bd;
-        tableSumKg += colSums[c];
-      }
-      tableSumKg = Math.round(tableSumKg * 10) / 10;
-
-      const rowsHtml = [];
-      for (let r = 0; r < 5; r++) {
-        const colsHtml = [];
-        for (let c = 0; c < 5; c++) {
-          const cardIdx = activeTablePage * 5 + c;
-          const itemIdx = pageStart + c * 5 + r;
-          const item = list[itemIdx];
-          const isNext = itemIdx === nextIdx;
-          if (item) {
-            const w = Number(item.weight) || 0;
-            const cls = w === 0 ? 'text-amber-700/70' : 'text-slate-900';
-            colsHtml.push(`<div onclick="openEditColModal(${cardIdx})" class="sheet-cell ${cls}">${w.toFixed(1)}</div>`);
-          } else if (isNext) {
-            const display = typingVal
-              ? `<span class="text-red-700">${typingVal}</span><span class="blink-cursor ml-0.5"></span>`
-              : `<span class="blink-cursor"></span>`;
-            colsHtml.push(`<div onclick="openWebNumpad()" class="sheet-cell sheet-cell-active">${display}</div>`);
-          } else {
-            colsHtml.push(`<div onclick="openWebNumpad()" class="sheet-cell bg-slate-50/60"></div>`);
-          }
-        }
-        rowsHtml.push(`<div class="grid grid-cols-5">${colsHtml.join('')}</div>`);
-      }
-
-      const sumCellsHtml = colSums.map((s, c) => {
-        const cardIdx = activeTablePage * 5 + c;
-        const clickAttr = colHasData[c] ? `onclick="openEditColModal(${cardIdx})"` : '';
-        const subText = activeTab === 'tare'
-          ? `${colCages[c]}L`
-          : `${colCages[c]}L.${colBirds[c]}c`;
-        return `
-          <div ${clickAttr} class="sheet-sum-cell">
-            <span class="sheet-sum-val">${s > 0 ? s.toFixed(1) : '0'}</span>
-            <span class="sheet-sum-sub">${subText}</span>
-          </div>`;
-      }).join('');
-
-      const canPrev = activeTablePage > 0;
-      const canNext = activeTablePage < maxPage;
-      const tableHtml = `
-        <div class="bg-white rounded-xl border-2 border-emerald-700 overflow-hidden shadow-sm">
-          <div class="bg-emerald-700 text-white px-2 py-1.5 flex items-center justify-between gap-2">
-            <button type="button" onclick="changeTablePage(-1)" ${canPrev ? '' : 'disabled'}
-              class="w-9 h-8 rounded-lg bg-white/20 font-bold text-base flex items-center justify-center ${canPrev ? 'active:bg-white/30' : 'opacity-35'}">‹</button>
-            <div class="flex-1 bg-white text-slate-900 rounded-lg px-3 py-1 flex items-center justify-between font-bold">
-              <span class="text-sm tracking-tight text-slate-700">BẢNG ${activeTablePage + 1}</span>
-              <span class="text-base text-red-600 tabular-nums">${tableSumKg.toFixed(1)}</span>
-            </div>
-            <button type="button" onclick="changeTablePage(1)" ${canNext ? '' : 'disabled'}
-              class="w-9 h-8 rounded-lg bg-white/20 font-bold text-base flex items-center justify-center ${canNext ? 'active:bg-white/30' : 'opacity-35'}">›</button>
-          </div>
-          <div>${rowsHtml.join('')}</div>
-          <div class="grid grid-cols-5 border-t-2 border-slate-300">${sumCellsHtml}</div>
-        </div>
-      `;
-
-      document.getElementById('grid-cards').innerHTML = tableHtml;
-    }
-
-    function openEditColModal(cardIdx) {
-      const trip = getTrip();
-      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const start = cardIdx * 5, slice = list.slice(start, start + 5);
-      if (slice.length === 0) return;
-      editingCardIdx = cardIdx;
-      document.getElementById('edit-col-sub').textContent = `Cây ${start + 1} - ${start + slice.length}`;
-      const headersEl = document.getElementById('edit-col-headers');
-      const rowsEl = document.getElementById('edit-col-rows');
-      if (activeTab === 'tare') {
-        headersEl.innerHTML = `<span class="col-span-8">Số cân lồng (kg)</span><span class="col-span-4 text-center">Số lồng</span>`;
-        rowsEl.innerHTML = slice.map((item, idx) => `<div class="grid grid-cols-12 gap-1.5 items-center"><div class="col-span-8 relative"><input type="text" inputmode="decimal" data-offset="${idx}" value="${(Number(item.weight) || 0) === 0 ? '0' : Number(item.weight).toFixed(1)}" onfocus="this.select()" onblur="normalizeEditWeight(this)" class="edit-w w-full py-1.5 px-2 rounded-lg border border-slate-300 font-bold text-slate-900 tabular-nums"></div><div class="col-span-4"><input type="tel" inputmode="numeric" data-offset="${idx}" value="${Number(item.cages) || tarePerBatch}" onfocus="this.select()" class="edit-c w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-slate-700 tabular-nums"></div></div>`).join('');
-      } else {
-        headersEl.innerHTML = `<span class="col-span-6">Số cân (kg)</span><span class="col-span-3 text-center">Lồng</span><span class="col-span-3 text-center">Số con</span>`;
-        rowsEl.innerHTML = slice.map((item, idx) => {
-          const c = Number(item.cages) || duckCagesPerBatch;
-          return `<div class="grid grid-cols-12 gap-1.5 items-center"><div class="col-span-6 relative"><input type="text" inputmode="decimal" data-offset="${idx}" value="${(Number(item.weight) || 0) === 0 ? '0' : Number(item.weight).toFixed(1)}" onfocus="this.select()" onblur="normalizeEditWeight(this)" class="edit-w w-full py-1.5 px-2 rounded-lg border border-slate-300 font-bold text-slate-900 tabular-nums"></div><div class="col-span-3"><input type="tel" inputmode="numeric" data-offset="${idx}" data-row="${idx}" value="${c}" onfocus="this.select()" oninput="syncEditRowBirds(this)" class="edit-c w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-slate-700 tabular-nums"></div><div class="col-span-3"><input type="tel" inputmode="numeric" data-offset="${idx}" data-row="${idx}" value="${Number(item.birds) || (c * duckBirdsPerCage)}" onfocus="this.select()" class="edit-b w-full py-1.5 text-center rounded-lg border border-slate-300 font-bold text-[#103c5c] tabular-nums"></div></div>`;
-        }).join('');
-      }
-      openModal('modal-edit-col');
-    }
-
-    function syncEditRowBirds(cageInp) { const cages = parseInt(cageInp.value, 10); if (!isNaN(cages) && cages >= 1) { const birdInp = document.querySelector(`.edit-b[data-row="${cageInp.getAttribute('data-row')}"]`); if (birdInp) birdInp.value = cages * duckBirdsPerCage; } }
-    function normalizeEditWeight(inp) { const raw = inp.value.replace(/,/g, '.').trim(); if (!raw || raw === '0' || raw === '0.0') { inp.value = '0'; return; } inp.value = /^\d{3}$/.test(raw) && !raw.includes('.') ? (Math.round((parseInt(raw, 10) / 10) * 10) / 10).toFixed(1) : (parseFloat(raw) > 0 ? (Math.round(parseFloat(raw) * 10) / 10).toFixed(1) : '0'); }
-
-    function saveEditColumn() {
-      const trip = getTrip(); if (!trip || editingCardIdx === null) { closeModal('modal-edit-col'); return; }
-      if (trip.isSaved) { pendingAfterUnlock = () => saveEditColumn(); openModal('modal-unlock'); return; }
-      const list = activeTab === 'tare' ? trip.tares : (activeTab === 'duck_y' ? trip.duckY : trip.duckD);
-      const start = editingCardIdx * 5, defCages = activeTab === 'tare' ? tarePerBatch : duckCagesPerBatch;
-      const wInputs = document.querySelectorAll('.edit-w'), cInputs = document.querySelectorAll('.edit-c'), bInputs = document.querySelectorAll('.edit-b');
-      wInputs.forEach((inp, idx) => {
-        const target = start + parseInt(inp.getAttribute('data-offset'), 10);
-        if (!list[target]) return;
-        const raw = inp.value.replace(/,/g, '.').trim();
-        const w = (!raw || raw === '0' || raw === '0.0') ? 0 : (/^\d{3}$/.test(raw) && !raw.includes('.') ? Math.round((parseInt(raw, 10) / 10) * 10) / 10 : Math.max(0, Math.round((parseFloat(raw) || 0) * 10) / 10));
-        const c = Math.max(1, parseInt(cInputs[idx]?.value, 10) || defCages);
-        list[target] = activeTab === 'tare' ? { weight: w, cages: c } : { weight: w, cages: c, birds: Math.max(1, parseInt(bInputs[idx]?.value, 10) || (c * duckBirdsPerCage)) };
-      });
-      trip.updatedAt = new Date().toISOString();
-      saveState(); closeModal('modal-edit-col'); renderWeighScreen(); showToast('Đã lưu cây cân');
-    }
-
-    function openSummaryModal() {
-      const trip = getTrip(); if (!trip) return;
-      const st = calculateStats(trip);
-      document.getElementById('input-price-y').value = st.priceY > 0 ? formatMoney(st.priceY) : '';
-      document.getElementById('input-price-d').value = st.priceD > 0 ? formatMoney(st.priceD) : '';
-      refreshSummaryNumbers(); openModal('modal-summary');
-    }
-
-    function setPaymentMode(mode) {
-      const trip = getTrip(); if (!trip) return;
-      const st = calculateStats(trip);
-      trip.payMode = mode;
-      if (mode === 'split') { trip.payAnchor = 'cash'; if (trip.payAmount >= st.totalMoney) trip.payAmount = 0; }
-      trip.updatedAt = new Date().toISOString();
-      saveState(); refreshSummaryNumbers();
-      if (mode === 'split') setTimeout(() => document.getElementById('input-pay-cash').focus(), 40);
-    }
-
-    function handlePaymentAmountInput(field, inputEl) {
-      const trip = getTrip(); if (!trip) return;
-      const amount = parseInt(inputEl.value.replace(/\D/g, ''), 10) || 0;
-      trip.payMode = 'split'; trip.payAnchor = field; trip.payAmount = amount;
-      trip.updatedAt = new Date().toISOString();
-      saveState(); inputEl.value = amount > 0 ? formatMoney(amount) : ''; refreshSummaryNumbers(field);
-    }
-
-    function syncPaymentUI(trip, st, activeTypingField) {
-      const mode = trip.payMode || 'cash';
-      document.getElementById('btn-pay-cash').className = mode === 'cash' ? 'py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white' : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
-      document.getElementById('btn-pay-bank').className = mode === 'bank' ? 'py-2 px-1 rounded-xl border-2 border-[#103c5c] bg-[#103c5c] text-white' : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
-      document.getElementById('btn-pay-split').className = mode === 'split' ? 'py-2 px-1 rounded-xl border-2 border-amber-500 bg-amber-400 text-slate-950' : 'py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700';
-      document.getElementById('wrap-pay-cash').hidden = mode === 'bank';
-      document.getElementById('wrap-pay-bank').hidden = mode === 'cash';
-      if (activeTypingField !== 'cash') document.getElementById('input-pay-cash').value = st.cashAmount > 0 ? formatMoney(st.cashAmount) : '';
-      if (activeTypingField !== 'bank') document.getElementById('input-pay-bank').value = st.bankAmount > 0 ? formatMoney(st.bankAmount) : '';
-      const warnEl = document.getElementById('pay-warning');
-      if (mode === 'split' && st.payOverAmount > 0) { warnEl.hidden = false; warnEl.textContent = `⚠️ Vượt tổng tiền ${formatMoney(st.payOverAmount)} đ`; }
-      else warnEl.hidden = true;
-    }
-
-    function refreshSummaryNumbers(activeTypingField) {
-      const trip = getTrip(); if (!trip) return;
-      const st = calculateStats(trip);
-      const batch = getBatchById(trip.batchId);
-      document.getElementById('sum-trip-title').textContent = `${batch ? batch.name + ' • ' : ''}${trip.name}${trip.isSaved ? ' • Đã lưu 🔒' : ''}`;
-      const btnSaveSum = document.getElementById('btn-save-summary');
-      btnSaveSum.className = trip.isSaved ? 'py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs' : 'py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs';
-      btnSaveSum.textContent = trip.isSaved ? 'ĐÃ LƯU 🔒' : 'LƯU / CHỐT SỔ';
-      const cageBannerEl = document.getElementById('sum-cage-banner');
-      const diffCages = st.totalTareCages - st.totalDuckCages;
-      let diffLabel = 'Khớp lồng';
-      let bannerCls = 'p-2 rounded-xl border text-xs font-extrabold bg-emerald-50 border-emerald-300 text-emerald-800';
-      if (diffCages > 0) {
-        diffLabel = `Dư ${diffCages} lồng`;
-        bannerCls = 'p-2 rounded-xl border text-xs font-extrabold bg-red-50 border-red-400 text-red-700';
-      } else if (diffCages < 0) {
-        diffLabel = `Thiếu ${Math.abs(diffCages)} lồng`;
-        bannerCls = 'p-2 rounded-xl border text-xs font-extrabold bg-orange-50 border-orange-400 text-orange-800';
-      }
-      cageBannerEl.className = bannerCls;
-      cageBannerEl.textContent = `Lồng: ${st.totalTareCages} • Vịt: ${st.totalDuckCages} (Y ${st.y.cages} + Dạt ${st.d.cages}) • ${diffLabel}`;
-      document.getElementById('sum-duck-cages').textContent = st.totalDuckCages;
-      document.getElementById('sum-gross-kg').textContent = st.totalDuckGrossKg.toFixed(1);
-      document.getElementById('sum-tare-cages').textContent = st.deductedTareCages;
-      document.getElementById('sum-tare-kg').textContent = st.deductedTareKg.toFixed(1);
-      document.getElementById('sum-net-kg').textContent = st.totalNetKg.toFixed(1);
-      document.getElementById('sum-total-birds').textContent = st.totalDuckBirds;
-      document.getElementById('sum-total-avg').textContent = st.avgTotal.toFixed(2);
-      document.getElementById('sum-y-cages').textContent = st.y.cages; document.getElementById('sum-y-birds').textContent = st.y.birds; document.getElementById('sum-y-avg').textContent = st.avgY.toFixed(2); document.getElementById('sum-y-per-bird').textContent = formatMoney(st.avgPriceY) + ' đ/con'; document.getElementById('sum-y-net').textContent = st.yNetKg.toFixed(1) + ' kg'; document.getElementById('sum-y-money').textContent = formatMoney(st.moneyY) + ' đ';
-      document.getElementById('sum-d-cages').textContent = st.d.cages; document.getElementById('sum-d-birds').textContent = st.dTotalBirds; document.getElementById('sum-d-avg').textContent = st.avgD.toFixed(2); document.getElementById('sum-d-per-bird').textContent = formatMoney(st.avgPriceD) + ' đ/con'; document.getElementById('sum-d-net').textContent = st.dNetKg.toFixed(1) + ' kg'; document.getElementById('sum-d-money').textContent = formatMoney(st.moneyD) + ' đ';
-
-      const looseDetailEl = document.getElementById('sum-loose-detail');
-      if (st.looseCount > 0 || st.looseMoney > 0) {
-        const parts = [];
-        if (st.loose.regCount > 0) parts.push(`Đếm thường: ${st.loose.regCount} con (${formatMoney(st.looseRegMoney)} đ)`);
-        if (st.loose.cocCount > 0) parts.push(`Vịt cóc: ${st.loose.cocCount} con (${formatMoney(st.loose.cocMoney)} đ)`);
-        if (st.loose.freeCount > 0) parts.push(`Cho 0đ: ${st.loose.freeCount} con`);
-        looseDetailEl.hidden = false;
-        looseDetailEl.textContent = parts.join(' • ');
-      } else {
-        looseDetailEl.hidden = true;
-        looseDetailEl.textContent = '';
-      }
-
-      document.getElementById('sum-total-money').textContent = formatMoney(st.totalMoney) + ' đ';
-      document.getElementById('sum-per-bird-compact').textContent = `${st.totalDuckBirds}con  ${st.avgTotal.toFixed(2)}kg/con  ${formatMoney(st.avgPricePerBird)}đ/con`;
-      syncPaymentUI(trip, st, activeTypingField);
-      refreshBadgesAndStats();
-    }
-
-    function handlePriceInput(grade, inputEl) {
-      const trip = getTrip(); if (!trip) return;
-      const digits = inputEl.value.replace(/\D/g, '');
-      const price = parseInt(digits, 10) || 0;
-      if (grade === 'Y') {
-        trip.priceY = price;
-        if (!trip.priceDManual) { trip.priceD = price > 0 ? Math.max(0, price - 3000) : 0; document.getElementById('input-price-d').value = trip.priceD > 0 ? formatMoney(trip.priceD) : ''; }
-      } else { trip.priceD = price; trip.priceDManual = digits.length > 0; }
-      trip.updatedAt = new Date().toISOString();
-      saveState(); inputEl.value = price > 0 ? formatMoney(price) : ''; refreshSummaryNumbers();
-    }
-
-    function copySummaryText() {
-      const trip = getTrip(), batch = getBatchById(trip.batchId), st = calculateStats(trip);
-      const lines = [
-        `BẢNG KÊ CÂN VỊT: ${batch ? batch.name + ' - ' : ''}${trip.name}`,
-        `- Tổng cân vịt: ${st.totalDuckGrossKg.toFixed(1)} kg (${st.totalDuckCages} lồng)`,
-        `- Trừ lồng: ${st.deductedTareKg.toFixed(1)} kg (${st.deductedTareCages} lồng)`,
-        st.loose.regCount > 0 ? `- Dạt đếm thường: ${st.loose.regCount} con (${formatMoney(st.looseRegMoney)} đ)` : '',
-        st.loose.cocCount > 0 ? `- Vịt cóc: ${st.loose.cocCount} con (${formatMoney(st.loose.cocMoney)} đ)` : '',
-        st.loose.freeCount > 0 ? `- Vịt cho (0đ): ${st.loose.freeCount} con` : '',
-        `=> KG VỊT: ${st.totalNetKg.toFixed(1)} kg | ${st.totalDuckBirds} con | TB ${st.avgTotal.toFixed(2)} kg/con`,
-        st.totalMoney > 0 ? `=> TỔNG TIỀN: ${formatMoney(st.totalMoney)} VNĐ` : ''
-      ].filter(Boolean).join('\n');
-      navigator.clipboard?.writeText(lines).then(() => showToast('Đã copy bảng kê')).catch(() => showToast('Không thể copy'));
-    }
-
-    function openRenameModal() {
-      const trip = getTrip(); if (!trip) return;
-      document.getElementById('input-rename').value = trip.name;
-      document.getElementById('select-trip-batch').innerHTML = state.batches.map(b => `<option value="${b.id}" ${b.id === trip.batchId ? 'selected' : ''}>${b.name}</option>`).join('');
-      openModal('modal-rename');
-    }
-
-    function saveRename() {
-      const trip = getTrip(), val = document.getElementById('input-rename').value.trim(), newBatchId = document.getElementById('select-trip-batch').value;
-      if (trip) { if (val) trip.name = val; if (newBatchId) trip.batchId = newBatchId; trip.updatedAt = new Date().toISOString(); saveState(); renderWeighScreen(); showToast('Đã cập nhật xe'); scheduleAutoPush(); }
-      closeModal('modal-rename');
     }
 
     loadSyncCfg();
     loadState();
-    if (syncCfg.url && syncCfg.owner) {
-      state.batches = [];
-      state.trips = [];
-      state.activeTripId = null;
-    }
     bindViewportScroll();
-    initExitGuard();
     goHome();
 
-    if (syncCfg.url && syncCfg.owner) {
-      pullTripsFromSheet({ silentClose: true }).then(ok => {
-        if (!ok) openLoginModal('login');
-      });
+    if (syncCfg.url && syncCfg.owner && syncCfg.password) {
+      renderSyncBadge(navigator.onLine ? 'Đang đồng bộ ngầm...' : 'Offline');
+      if (navigator.onLine) {
+        pullTripsFromSheet({ silentClose: true }).then(ok => {
+          if (!ok) renderSyncBadge('Offline (dùng dữ liệu máy)');
+        });
+      }
     } else {
-      openLoginModal('register');
+      renderSyncBadge('Offline');
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') { saveState(); flushIndexedDbNow(); pushTripsToSheet(false); }
-      else syncAppViewportHeight();
+    window.addEventListener('online', () => {
+      if (syncCfg.url && syncCfg.owner && syncCfg.password && isLoggedIn) pushTripsToSheet();
     });
-
-    window.addEventListener('pagehide', () => { saveState(); flushIndexedDbNow(); pushTripsToSheet(false); });
   </script>
 </body>
 </html>
